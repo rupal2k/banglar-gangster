@@ -641,24 +641,28 @@ export function buildCity(scene: Scene): City {
   // Dada's tea stall on the crossing's north-west pavement
   {
     const at = new Vector3(-26, 0.18, 9.2);
-    box(2.8, 1.0, 0.9, at.add(new Vector3(0, 0.5, 0)), wood, true);
+    box(2.8, 0.8, 0.9, at.add(new Vector3(0, 0.4, 0)), wood, true);
     box(3.2, 0.06, 1.8, at.add(new Vector3(0, 2.4, -0.3)), tarp).rotation.x = 0.15;
     for (const sx of [-1.4, 1.4]) box(0.08, 2.4, 0.08, at.add(new Vector3(sx, 1.2, -1.1)), wood);
     const kettle = CreateCylinder('kettle', { diameterTop: 0.18, diameterBottom: 0.3, height: 0.34, tessellation: 10 }, scene);
     kettle.material = mat(scene, 'kettle', '#a8a090', { spec: 0.8 });
-    kettle.position.copyFrom(at.add(new Vector3(-0.8, 1.17, 0)));
+    kettle.position.copyFrom(at.add(new Vector3(-0.8, 0.97, 0)));
     batch.add(kettle);
     const stove = CreateCylinder('stove', { diameter: 0.4, height: 0.14, tessellation: 10 }, scene);
     stove.material = mat(scene, 'ember', '#000000', { emissive: '#ff6a1a', unlit: true });
-    stove.position.copyFrom(at.add(new Vector3(-0.8, 1.04, 0)));
+    stove.position.copyFrom(at.add(new Vector3(-0.8, 0.84, 0)));
     batch.add(stove);
     const clay = mat(scene, 'clay', '#a0522d');
     for (let i = 0; i < 6; i++) {
       const cup = CreateCylinder('bhaar', { diameterTop: 0.08, diameterBottom: 0.06, height: 0.09, tessellation: 8 }, scene);
       cup.material = clay;
-      cup.position.copyFrom(at.add(new Vector3(0.2 + i * 0.14, 1.05, 0.1 + (i % 2) * 0.12)));
+      cup.position.copyFrom(at.add(new Vector3(0.2 + i * 0.14, 0.85, 0.1 + (i % 2) * 0.12)));
       batch.add(cup);
     }
+    const bulb = CreateSphere('bulb', { diameter: 0.16, segments: 6 }, scene);
+    bulb.material = lampMat;
+    bulb.position.copyFrom(at.add(new Vector3(0.3, 2.15, 0.3)));
+    batch.add(bulb);
     box(2.2, 0.08, 0.45, at.add(new Vector3(0, 0.45, -1.7)), wood, true); // bench
     plane(2.6, 0.65, at.add(new Vector3(0, 2.75, -1.25)), new Vector3(0, 0, -1), specialMat, cellUV(1, 2, 4));
   }
