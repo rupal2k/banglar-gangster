@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 
 // Bangla by default, English on toggle. t() looks up the English text; anything not in BN stays English.
 export type Lang = 'bn' | 'en';
-const KEY = 'bangla-gangster-lang';
+const KEY = 'banglar-gangster-lang';
 let lang: Lang = (typeof localStorage !== 'undefined' && localStorage.getItem(KEY) === 'en') ? 'en' : 'bn';
 const subs = new Set<() => void>();
 
@@ -30,7 +30,7 @@ export function t(en: string, vars?: Record<string, string | number>): string {
 
 const BN: Record<string, string> = {
   // Title & menu
-  'Bangla Gangster': 'বাংলা গ্যাংস্টার',
+  'Banglar Gangster': 'বাংলার গ্যাংস্টার',
   'Kolkata': 'কলকাতা',
   'Operation: Kolkata Takedown · 12-Mission Storyline': 'অপারেশন কলকাতা · ১২টা মিশনের গল্প',
   'Take down the Syndicate across 12 sequential missions—from downtown stealth, docks sabotage, and VIP escort to multi-vehicle races, airfield heists, rooftop blackouts, and the final skyscraper showdown.':
@@ -74,7 +74,7 @@ const BN: Record<string, string> = {
 
   'Ground': 'মাটি', 'Air': 'আকাশ', 'Hostile': 'শত্রু',
   '9mm Pistol': '৯এমএম পিস্তল', 'Carbine SMG': 'কারবাইন এসএমজি', 'Pump Shotgun': 'পাম্প শটগান', 'Bolt Sniper': 'বোল্ট স্নাইপার',
-  'Yellow Taxi': 'হলুদ ট্যাক্সি', 'City SUV': 'শহরের জিপ', 'Sport Coupe': 'স্পোর্টস কার', 'Road Bicycle': 'সাইকেল', 'Street Motorcycle': 'মোটরবাইক', 'Stunt Plane': 'স্টান্ট প্লেন', 'Rescue Helicopter': 'হেলিকপ্টার',
+  'Rickshaw': 'রিকশা', 'Yellow Taxi': 'হলুদ ট্যাক্সি', 'City SUV': 'শহরের জিপ', 'Sport Coupe': 'স্পোর্টস কার', 'Road Bicycle': 'সাইকেল', 'Street Motorcycle': 'মোটরবাইক', 'Stunt Plane': 'স্টান্ট প্লেন', 'Rescue Helicopter': 'হেলিকপ্টার',
   // Pause & end screens
   'Paused': 'থেমে আছে',
   'Mission {i}/{n}': 'মিশন {i}/{n}',

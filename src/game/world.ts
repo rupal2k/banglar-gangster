@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { BoxCollider, CoverNode, GraphicsQuality } from './types';
 import { ProceduralTextureSet } from './textures';
-import { addStreetWires, makeShopfrontTexture } from './kolkata';
+import { addStreetWires, addTram, makeShopfrontTexture } from './kolkata';
 
 export interface WorldData {
   colliders: BoxCollider[];
@@ -312,6 +312,7 @@ export function buildOpenWorld(
   });
 
   addStreetWires(scene, nsRoadXs, ewRoadZs, computeTerrainHeight);
+  const updateTram = addTram(scene, colliders, 14, -98, 80);
 
   // Populate clean sidewalk patrol waypoints for NPCs
   const sidewalkCoords: [number, number][] = [
@@ -1000,6 +1001,7 @@ export function buildOpenWorld(
 
   const updateEnvironment = (dt: number, cameraPos: THREE.Vector3, focusPos: THREE.Vector3): void => {
     skyMat.uniforms.uTime.value += dt;
+    updateTram(dt);
     skyDome.position.copy(cameraPos);
 
     // Keep shadow frustum smoothly anchored around player on a 4m texel-snapped grid (reduces shimmer!)

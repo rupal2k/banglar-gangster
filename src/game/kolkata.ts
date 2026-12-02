@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { BoxCollider } from './types';
 
 // Kolkata street dressing: Bangla shop signs, electric poles with sagging wires, festival bunting.
 
@@ -152,4 +153,100 @@ export function addStreetWires(scene: THREE.Scene, nsRoadXs: number[], ewRoadZs:
   });
   wireGeo.setAttribute('position', new THREE.Float32BufferAttribute(segs, 3));
   scene.add(flags);
+}
+
+/** Blue-and-cream two-coach tram on rails down the middle of an east-west road; returns its per-frame update. */
+export function addTram(
+  scene: THREE.Scene,
+  colliders: BoxCollider[],
+  roadZ: number,
+  fromX: number,
+  toX: number
+): (dt: number) => void {
+  const RAIL_Y = 0.075;
+  const railMat = new THREE.MeshStandardMaterial({ color: 0x5b5b5b, roughness: 0.35, metalness: 0.8 });
+  [-0.72, 0.72].forEach((dz) => {
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(toX - fromX + 16, 0.03, 0.1), railMat);
+    rail.position.set((fromX + toX) / 2, RAIL_Y, roadZ + dz);
+    scene.add(rail);
+  });
+  // overhead contact wire the trolley pole runs on
+  const WIRE_Y = 5.6;
+  const wire = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(fromX - 8, WIRE_Y, roadZ), new THREE.Vector3(toX + 8, WIRE_Y, roadZ)]);
+  scene.add(new THREE.Line(wire, new THREE.LineBasicMaterial({ color: 0x161412 })));
+
+  const side = (() => {
+    const c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 128;
+    const g = c.getContext('2d')!;
+    g.fillStyle = '#efe6cf'; g.fillRect(0, 0, 512, 128);           // cream body
+    g.fillStyle = '#2459a6'; g.fillRect(0, 84, 512, 26);           // blue skirt band
+    g.fillStyle = '#2459a6'; g.fillRect(0, 10, 512, 6);
+    for (let x = 18; x < 500; x += 62) {                           // windows with bars
+      g.fillStyle = '#1d2326'; g.fillRect(x, 24, 46, 48);
+      g.fillStyle = 'rgba(255,255,255,0.12)'; g.fillRect(x, 24, 46, 10);
+      g.fillStyle = '#9a9a92'; for (let b = x + 8; b < x + 46; b += 9) g.fillRect(b, 24, 2, 48);
+    }
+    g.fillStyle = '#fff'; g.font = '700 14px "Hind Siliguri", "Nirmala UI", sans-serif';
+    g.fillText('কলকাতা ট্রাম', 16, 104);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  })();
+  const bodyMat = new THREE.MeshStandardMaterial({ map: side, roughness: 0.7 });
+  const endMat = new THREE.MeshStandardMaterial({ color: 0xefe6cf, roughness: 0.7 });
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0x8b8f93, roughness: 0.6 });
+  const darkMat = new THREE.MeshStandardMaterial({ color: 0x23272b, roughness: 0.6 });
+  const lampMat = new THREE.MeshStandardMaterial({ color: 0xfff3c4, emissive: 0xffe08a, emissiveIntensity: 1.6 });
+
+  const COACH = 8.5, GAP = 0.7, W = 2.3, H = 2.7;
+  const tram = new THREE.Group();
+  [-1, 1].forEach((k) => {
+    const coach = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.BoxGeometry(COACH, H, W), [endMat, endMat, roofMat, darkMat, bodyMat, bodyMat]);
+    body.position.y = 0.45 + H / 2;
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(COACH - 0.6, 0.25, W - 0.5), roofMat);
+    roof.position.y = 0.45 + H + 0.12;
+    const skirt = new THREE.Mesh(new THREE.BoxGeometry(COACH - 1, 0.45, W - 0.3), darkMat);
+    skirt.position.y = 0.25;
+    coach.add(body, roof, skirt);
+    coach.position.x = k * (COACH + GAP) / 2;
+    tram.add(coach);
+  });
+  const half = COACH + GAP / 2;
+  [-1, 1].forEach((k) => {
+    const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.08, 10), lampMat);
+    lamp.rotation.z = Math.PI / 2;
+    lamp.position.set(k * (half + 0.02), 1.6, 0);
+    tram.add(lamp);
+  });
+  // trolley pole up to the contact wire
+  const poleLen = Math.hypot(WIRE_Y - (0.45 + H + 0.25), 3.2);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, poleLen, 6), darkMat);
+  pole.position.set(-1.6, (WIRE_Y + 0.45 + H + 0.25) / 2, 0);
+  pole.rotation.z = Math.atan2(3.2, WIRE_Y - (0.45 + H + 0.25));
+  tram.add(pole);
+  tram.position.set(fromX, RAIL_Y, roadZ);
+  scene.add(tram);
+
+  // Moving collider: its bounds are rewritten every frame so the tram shoves people and vehicles aside.
+  const box: BoxCollider = { minX: 0, maxX: 0, minY: 0, maxY: 0.45 + H + 0.3, minZ: roadZ - W / 2, maxZ: roadZ + W / 2, tag: 'tram' };
+  colliders.push(box);
+
+  const SPEED = 5.5, DWELL = 5;
+  let dir = 1, wait = DWELL;
+  return (dt: number) => {
+    if (wait > 0) {
+      wait -= dt;
+    } else {
+      const target = dir > 0 ? toX : fromX;
+      const left = Math.abs(target - tram.position.x);
+      const v = SPEED * Math.min(1, 0.25 + left / 12); // slow into each stop
+      tram.position.x += dir * Math.min(left, v * dt);
+      if (left < 0.02) { dir = -dir; wait = DWELL; }
+    }
+    box.minX = tram.position.x - half;
+    box.maxX = tram.position.x + half;
+  };
 }

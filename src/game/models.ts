@@ -354,6 +354,48 @@ function createWheel(radius: number, width: number, rimColor = 0xcfd6de): THREE.
  * Build all 5 requested composite vehicle types (3-12 parts each, grounded at y=0, facing +Z)
  */
 export const TAXI_YELLOW = 0xf2c230;
+export const RICKSHAW_RED = 0xb3261e; // bicycle spawned with this paint becomes a Kolkata cycle-rickshaw
+
+/** Passenger box of a cycle-rickshaw: rear axle with two wheels, cushioned bench, folding hood. */
+function buildRickshawCarriage(
+  makeWheel: (z: number) => THREE.Group,
+  wheels: THREE.Object3D[],
+  darkMetal: THREE.Material
+): THREE.Group {
+  const g = new THREE.Group();
+  const wood = new THREE.MeshStandardMaterial({ color: 0x7a3b1c, roughness: 0.8 });
+  const seat = new THREE.MeshStandardMaterial({ color: 0xb3261e, roughness: 0.7 });
+  const hood = new THREE.MeshStandardMaterial({ color: 0x1d3b6e, roughness: 0.85, side: THREE.DoubleSide });
+  const trim = new THREE.MeshStandardMaterial({ color: 0xe9c46a, roughness: 0.6 });
+  [-0.58, 0.58].forEach((x) => {
+    const w = makeWheel(-0.95);
+    w.position.x = x;
+    g.add(w);
+    wheels.push(w);
+  });
+  const axle = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.2, 6), darkMetal);
+  axle.rotation.z = Math.PI / 2;
+  axle.position.set(0, 0.38, -0.95);
+  const boom = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 1.2), darkMetal); // links carriage to the bike frame
+  boom.position.set(0, 0.45, -0.4);
+  const floor = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.06, 0.5), wood);
+  floor.position.set(0, 0.55, -0.62);
+  const box = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.36, 0.62), wood);
+  box.position.set(0, 0.86, -1.0);
+  const cushion = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.12, 0.56), seat);
+  cushion.position.set(0, 1.1, -1.0);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.5, 0.1), seat);
+  back.position.set(0, 1.38, -1.3);
+  const band = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.06, 0.64), trim);
+  band.position.set(0, 1.03, -1.0);
+  // half-raised hood: a quarter cylinder over the bench
+  const canopy = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 1.04, 12, 1, true, 0, Math.PI * 0.6), hood);
+  canopy.rotation.z = Math.PI / 2;
+  canopy.rotation.x = Math.PI;
+  canopy.position.set(0, 1.25, -1.05);
+  g.add(axle, boom, floor, box, cushion, back, band, canopy);
+  return g;
+}
 
 export function buildVehicle(
   id: string,
@@ -459,11 +501,21 @@ export function buildVehicle(
       return wg;
     };
 
-    const rearW = makeBikeWheel(-0.62);
+    const isRickshaw = paintHex === RICKSHAW_RED;
     const frontW = makeBikeWheel(0.62);
-    leanGroup.add(rearW, frontW);
-    wheels.push(rearW, frontW);
+    leanGroup.add(frontW);
     frontWheels.push(frontW);
+    if (isRickshaw) {
+      label = 'Rickshaw';
+      radius = 1.5;
+      height = 1.9;
+      root.add(buildRickshawCarriage(makeBikeWheel, wheels, darkMetal));
+      wheels.push(frontW);
+    } else {
+      const rearW = makeBikeWheel(-0.62);
+      leanGroup.add(rearW);
+      wheels.push(rearW, frontW);
+    }
 
     // Diamond frame tubes
     const downTube = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.92, 8), frameMat);

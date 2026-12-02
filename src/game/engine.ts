@@ -22,7 +22,7 @@ import {
 import { createProceduralTextures, ProceduralTextureSet } from './textures';
 import { SoundEngine } from './audio';
 import { buildOpenWorld, WorldData } from './world';
-import { buildHumanoid, buildVehicle, TAXI_YELLOW } from './models';
+import { buildHumanoid, buildVehicle, RICKSHAW_RED, TAXI_YELLOW } from './models';
 import { updateVehiclePhysics, VehicleInput } from './vehicles';
 import { alertNpcsOfThreat, spawnInitialNpcs, updateNpcs } from './npcAI';
 import { MAIN_MISSIONS, MissionController } from './missions';
@@ -406,6 +406,9 @@ export class OpenWorldEngine {
       { id: 'car-2', type: 'car', x: -34, z: -6, yaw: 0, color: 0x3b6e5c },
       { id: 'moto-2', type: 'motorcycle', x: 50, z: 10, yaw: Math.PI, color: 0xe6a119 },
       { id: 'bike-2', type: 'bicycle', x: -24, z: 18, yaw: 1.5, color: 0xd96324 },
+      // Kolkata cycle-rickshaws (ride like a bicycle)
+      { id: 'rickshaw-1', type: 'bicycle', x: -14, z: 8.5, yaw: Math.PI / 2, color: RICKSHAW_RED },
+      { id: 'rickshaw-2', type: 'bicycle', x: 1, z: -24, yaw: 0, color: RICKSHAW_RED },
       // Two coastal stunt planes on the waterfront runway facing straight down the tarmac
       { id: 'plane-1', type: 'plane', x: 106, z: 54, yaw: Math.PI, color: 0xf2eee6 },
       { id: 'plane-2', type: 'plane', x: 106, z: -84, yaw: 0, color: 0x3578b8 },

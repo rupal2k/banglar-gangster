@@ -1099,7 +1099,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h1 className={`${lang === 'bn' ? 'font-title text-4xl sm:text-5xl' : 'font-display text-2xl sm:text-3xl font-bold tracking-tight'} text-amber-400 leading-tight`}>
-                  {t('Bangla Gangster')}
+                  {t('Banglar Gangster')}
                 </h1>
                 <div className="mt-0.5 text-xs font-semibold text-amber-400">
                   {t('Operation: Kolkata Takedown · 12-Mission Storyline')}

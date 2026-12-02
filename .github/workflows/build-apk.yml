@@ -1,4 +1,4 @@
-name: Build Bangla Gangster APK
+name: Build Banglar Gangster APK
 on:
   workflow_dispatch:
   push:
@@ -29,7 +29,7 @@ jobs:
         run: |
           npm install @capacitor/core @capacitor/cli @capacitor/android --legacy-peer-deps
           rm -rf android capacitor.config.ts capacitor.config.js capacitor.config.json
-          echo "{\"appId\":\"com.shambo.testgame\",\"appName\":\"Bangla Gangster\",\"webDir\":\"dist\"}" > capacitor.config.json
+          echo "{\"appId\":\"com.rupal2k.banglargangster\",\"appName\":\"Banglar Gangster\",\"webDir\":\"dist\"}" > capacitor.config.json
           npx cap add android
           npx cap sync android
 
@@ -53,10 +53,10 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon --stacktrace
-          mv app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/Bangla-Gangster.apk
+          mv app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/Banglar-Gangster.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Bangla-Gangster-APK
-          path: android/app/build/outputs/apk/debug/Bangla-Gangster.apk
+          name: Banglar-Gangster-APK
+          path: android/app/build/outputs/apk/debug/Banglar-Gangster.apk
