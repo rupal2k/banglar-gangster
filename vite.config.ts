@@ -28,6 +28,13 @@ export default defineConfig(() => {
         },
       },
     ],
+    // Havok ships its own wasm next to the JS; pre-bundling would lose it
+    optimizeDeps: { exclude: ['@babylonjs/havok'] },
+    build: {
+      rollupOptions: {
+        input: { main: path.resolve(__dirname, 'index.html'), proto: path.resolve(__dirname, 'proto.html') },
+      },
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

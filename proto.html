@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Banglar Gangster: Babylon prototype</title>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #120d0a; font-family: 'Hind Siliguri', system-ui, sans-serif; color: #f4ead8; }
+    #c { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; outline: none; }
+    #hud { position: fixed; top: max(8px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left)); font-size: 13px; line-height: 1.35; background: #0b0807c7; border: 1px solid #ffffff1f; border-radius: 8px; padding: 6px 10px; pointer-events: none; }
+    #hud b { color: #f5b53d; }
+    #hint { position: fixed; bottom: max(10px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); font-size: 13px; background: #0b0807c7; border-radius: 8px; padding: 5px 12px; pointer-events: none; white-space: nowrap; }
+    #loading { position: fixed; inset: 0; display: grid; place-items: center; font-size: 22px; background: #120d0a; z-index: 9; }
+    /* Touch controls: shown only on touch screens */
+    .touch { display: none; }
+    @media (pointer: coarse) { .touch { display: block; } #hint { display: none; } }
+    #stick { position: fixed; left: max(24px, env(safe-area-inset-left)); bottom: max(22px, env(safe-area-inset-bottom)); width: 150px; height: 150px; border-radius: 50%; background: #0b0807a6; border: 2px solid #ffffff2e; touch-action: none; }
+    #knob { position: absolute; left: 50%; top: 50%; width: 62px; height: 62px; margin: -31px 0 0 -31px; border-radius: 50%; background: #f5b53d; opacity: .9; }
+    #look { position: fixed; right: 0; top: 0; width: 55%; height: 100%; touch-action: none; }
+    .btn { position: fixed; width: 68px; height: 68px; border-radius: 50%; border: 2px solid #ffffff38; background: #0b0807b8; color: #f4ead8; font: 600 15px 'Hind Siliguri', sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; }
+    .btn:active { background: #f5b53d; color: #120d0a; }
+    #bJump { right: max(26px, env(safe-area-inset-right)); bottom: max(26px, env(safe-area-inset-bottom)); width: 82px; height: 82px; }
+    #bCar { right: calc(max(26px, env(safe-area-inset-right)) + 96px); bottom: max(22px, env(safe-area-inset-bottom)); }
+    #bCrouch { right: max(30px, env(safe-area-inset-right)); bottom: calc(max(26px, env(safe-area-inset-bottom)) + 96px); }
+    #bRun { right: calc(max(26px, env(safe-area-inset-right)) + 96px); bottom: calc(max(22px, env(safe-area-inset-bottom)) + 84px); }
+  </style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div id="hud"></div>
+  <div id="hint">WASD চলো · মাউস দিয়ে দেখো (ক্লিক করো) · Shift দৌড় · Space লাফ · C ঝোঁকো · E গাড়িতে ওঠো/নামো</div>
+  <div id="look" class="touch"></div>
+  <div id="stick" class="touch"><div id="knob"></div></div>
+  <button id="bJump" class="btn touch">লাফ</button>
+  <button id="bCar" class="btn touch">গাড়ি</button>
+  <button id="bCrouch" class="btn touch">ঝোঁকো</button>
+  <button id="bRun" class="btn touch">দৌড়</button>
+  <div id="loading">কলকাতা লোড হচ্ছে…</div>
+  <script type="module" src="/src/proto/main.ts"></script>
+</body>
+</html>
