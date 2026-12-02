@@ -8,14 +8,19 @@ export const input = {
   jump: false, // edge-triggered: cleared by consume()
   crouch: false,
   car: false,
+  punch: false, // edge-triggered
+  advance: false, // edge-triggered: next line of dialogue
+  block: false, // held
 };
 
 const keys = new Set<string>();
 let stickX = 0;
 let stickY = 0;
 let touchRun = false;
+let touchBlock = false;
+let mouseBlock = false;
 
-export function consume(name: 'jump' | 'crouch' | 'car'): boolean {
+export function consume(name: 'jump' | 'crouch' | 'car' | 'punch' | 'advance'): boolean {
   const v = input[name];
   input[name] = false;
   return v;
@@ -34,6 +39,7 @@ export function pollInput(): void {
   const ky = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0);
   input.moveX = Math.max(-1, Math.min(1, kx + stickX));
   input.moveY = Math.max(-1, Math.min(1, ky + stickY));
+  input.block = keys.has('KeyQ') || touchBlock || mouseBlock;
   input.run = keys.has('ShiftLeft') || keys.has('ShiftRight') || touchRun || Math.hypot(stickX, stickY) > 0.95;
 }
 
@@ -43,15 +49,25 @@ export function setupInput(canvas: HTMLCanvasElement): void {
     keys.add(e.code);
     if (e.code === 'Space') input.jump = true;
     if (e.code === 'KeyC') input.crouch = true;
-    if (e.code === 'KeyE' || e.code === 'KeyF') input.car = true;
+    if (e.code === 'KeyE') input.car = true;
+    if (e.code === 'KeyF' || e.code === 'KeyJ') input.punch = true;
+    if (e.code === 'Enter') input.advance = true;
   });
   window.addEventListener('keyup', (e) => keys.delete(e.code));
-  window.addEventListener('blur', () => keys.clear());
+  window.addEventListener('blur', () => { keys.clear(); mouseBlock = false; touchBlock = false; });
 
   // Desktop: click to lock the pointer, then the mouse looks around
   canvas.addEventListener('click', () => {
     if (matchMedia('(pointer: fine)').matches && document.pointerLockElement !== canvas) void canvas.requestPointerLock();
   });
+  // with the pointer locked: left button punches, right button blocks
+  canvas.addEventListener('mousedown', (e) => {
+    if (document.pointerLockElement !== canvas) return;
+    if (e.button === 0) input.punch = true;
+    if (e.button === 2) mouseBlock = true;
+  });
+  window.addEventListener('mouseup', (e) => { if (e.button === 2) mouseBlock = false; });
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   document.addEventListener('mousemove', (e) => {
     if (document.pointerLockElement === canvas) {
       input.lookDX += e.movementX;
@@ -101,5 +117,10 @@ export function setupInput(canvas: HTMLCanvasElement): void {
   tap('bJump', () => { input.jump = true; });
   tap('bCar', () => { input.car = true; });
   tap('bCrouch', () => { input.crouch = true; });
+  tap('bPunch', () => { input.punch = true; });
+  const blockBtn = document.getElementById('bBlock')!;
+  blockBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); touchBlock = true; blockBtn.setPointerCapture(e.pointerId); });
+  for (const ev of ['pointerup', 'pointercancel'] as const) blockBtn.addEventListener(ev, () => { touchBlock = false; });
+  document.getElementById('dialog')!.addEventListener('pointerdown', (e) => { e.preventDefault(); input.advance = true; });
   tap('bRun', () => { touchRun = !touchRun; document.getElementById('bRun')!.style.background = touchRun ? '#f5b53d' : ''; });
 }

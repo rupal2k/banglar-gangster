@@ -30,3 +30,7 @@ export { PhysicsEngine as PhysicsEngineV2 } from '@babylonjs/core/Physics/v2/phy
 export { PhysicsRaycastResult } from '@babylonjs/core/Physics/physicsRaycastResult';
 import '@babylonjs/core/Physics/v2/physicsEngineComponent';
 import '@babylonjs/core/Physics/joinedPhysicsEngineComponent'; // scene.enablePhysics / getPhysicsEngine
+export { CreateCapsule } from '@babylonjs/core/Meshes/Builders/capsuleBuilder';
+export { CreateRibbon } from '@babylonjs/core/Meshes/Builders/ribbonBuilder';
+export { CreateTorus } from '@babylonjs/core/Meshes/Builders/torusBuilder';
+import '@babylonjs/core/Meshes/instancedMesh';

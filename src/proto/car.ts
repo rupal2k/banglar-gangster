@@ -1,3 +1,4 @@
+import { buildTaxiBody, buildTaxiWheel } from './models';
 import {
   Color3, CreateBox, CreateCylinder, Mesh, PhysicsAggregate, PhysicsEngineV2, PhysicsRaycastResult, PhysicsShapeType, Scene, StandardMaterial, TransformNode, Vector3,
 } from './babylon';
@@ -17,14 +18,6 @@ const BRAKE = 14000;
 const GRIP = 1.25; // tyre friction coefficient
 const TOP_SPEED = 25; // m/s, about 90 km/h
 
-function m(scene: Scene, name: string, hex: string, emissive?: string): StandardMaterial {
-  const mat = new StandardMaterial(name, scene);
-  mat.diffuseColor = Color3.FromHexString(hex);
-  mat.specularColor = new Color3(0.35, 0.35, 0.35);
-  if (emissive) { mat.emissiveColor = Color3.FromHexString(emissive); mat.disableLighting = true; }
-  return mat;
-}
-
 interface Wheel { local: Vector3; front: boolean; node: TransformNode; spin: number; hit: boolean; compression: number }
 
 export class Car {
@@ -42,59 +35,22 @@ export class Car {
   private angVel = new Vector3();
 
   constructor(private scene: Scene, pos: Vector3, yaw: number) {
-    const yellow = m(scene, 'taxiYellow', '#f2c230');
-    const glass = m(scene, 'glass', '#1d2a33');
-    glass.specularColor = new Color3(0.9, 0.9, 0.9);
-    glass.specularPower = 128;
-    const chrome = m(scene, 'chrome', '#c9cdd1');
-    const tyre = m(scene, 'tyre', '#151515');
-    const blue = m(scene, 'stripe', '#1f4fa0');
-    const head = m(scene, 'headlight', '#000000', '#fff2c8');
-    const tail = m(scene, 'taillight', '#000000', '#ff3020');
-
-    // The physics box is the lower body; everything else hangs off it
+    // The physics box is invisible; the lofted body and wheels hang off it
     this.body = CreateBox('taxi', { width: HALF.w * 2, height: HALF.h * 2, depth: HALF.l * 2 }, scene);
-    this.body.material = yellow;
+    this.body.isVisible = false;
     this.body.position.copyFrom(pos);
     this.body.rotation.y = yaw;
-    this.meshes.push(this.body);
-    const part = (name: string, w: number, h: number, d: number, mat: StandardMaterial, x: number, y: number, z: number) => {
-      const b = CreateBox(name, { width: w, height: h, depth: d }, scene);
-      b.material = mat;
-      b.parent = this.body;
-      b.position.set(x, y, z);
-      this.meshes.push(b);
-      return b;
-    };
-    // rounded-ish Ambassador profile: tall cabin set back, long bonnet, small boot
-    part('cabin', 1.6, 0.55, 2.1, yellow, 0, 0.62, -0.2);
-    part('windscreen', 1.5, 0.45, 0.04, glass, 0, 0.62, 0.86).rotation.x = -0.35;
-    part('rearscreen', 1.5, 0.42, 0.04, glass, 0, 0.62, -1.26).rotation.x = 0.35;
-    for (const sx of [-1, 1]) part('sideGlass', 0.03, 0.38, 1.8, glass, sx * 0.81, 0.64, -0.2);
-    part('bonnet', 1.62, 0.14, 1.2, yellow, 0, 0.42, 1.45).rotation.x = 0.06;
-    part('stripe', 1.74, 0.1, 4.32, blue, 0, 0.02, 0);
-    part('grille', 0.8, 0.3, 0.06, chrome, 0, 0.05, 2.17);
-    part('bumperF', 1.8, 0.12, 0.12, chrome, 0, -0.22, 2.2);
-    part('bumperR', 1.8, 0.12, 0.12, chrome, 0, -0.22, -2.2);
-    for (const sx of [-1, 1]) {
-      part('headlight', 0.24, 0.24, 0.06, head, sx * 0.6, 0.12, 2.17);
-      part('taillight', 0.18, 0.14, 0.05, tail, sx * 0.7, 0.1, -2.17);
-    }
-    part('roofSign', 0.5, 0.18, 0.22, m(scene, 'roofSign', '#fff7d6', '#ffe9a8'), 0, 0.98, -0.1);
+    const shell = buildTaxiBody(scene);
+    shell.parent = this.body;
+    this.meshes.push(shell);
 
-    for (const [x, z, front] of [[-0.82, 1.35, true], [0.82, 1.35, true], [-0.82, -1.35, false], [0.82, -1.35, false]] as const) {
+    for (const [x, z, front] of [[-0.74, 1.35, true], [0.74, 1.35, true], [-0.74, -1.35, false], [0.74, -1.35, false]] as const) {
       const node = new TransformNode('wheelNode', scene);
       node.parent = this.body;
       node.position.set(x, ATTACH_Y - REST, z);
-      const w = CreateCylinder('wheel', { diameter: WHEEL_R * 2, height: 0.24, tessellation: 14 }, scene);
-      w.material = tyre;
-      w.rotation.z = Math.PI / 2;
+      const w = buildTaxiWheel(scene, WHEEL_R);
       w.parent = node;
-      const hub = CreateCylinder('hub', { diameter: 0.3, height: 0.26, tessellation: 8 }, scene);
-      hub.material = chrome;
-      hub.rotation.z = Math.PI / 2;
-      hub.parent = node;
-      this.meshes.push(w, hub);
+      this.meshes.push(w);
       this.wheels.push({ local: new Vector3(x, ATTACH_Y, z), front, node, spin: 0, hit: false, compression: 0 });
     }
 
