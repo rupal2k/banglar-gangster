@@ -1,7 +1,6 @@
 import {
-  CharacterSupportedState, Color3, DynamicTexture, Mesh, MeshBuilder, PhysicsCharacterController, Quaternion, Scene,
-  StandardMaterial, Texture, TransformNode, Vector3,
-} from '@babylonjs/core';
+  CharacterSupportedState, Color3, CreateBox, DynamicTexture, Mesh, PhysicsCharacterController, Quaternion, Scene, StandardMaterial, Texture, TransformNode, Vector3,
+} from './babylon';
 
 // Placeholder Arjun: box body with knees and elbows, red check shirt and jeans like the concept art.
 // Movement runs on Havok's character controller (steps, slopes, pushing into walls).
@@ -64,7 +63,7 @@ export class Player {
     const tee = m(scene, 'tee', '#26282b');
 
     const box = (name: string, w: number, h: number, d: number, mat: StandardMaterial, parent: TransformNode, y: number, z = 0) => {
-      const b = MeshBuilder.CreateBox(name, { width: w, height: h, depth: d }, this.scene);
+      const b = CreateBox(name, { width: w, height: h, depth: d }, this.scene);
       b.material = mat;
       b.parent = parent;
       b.position.set(0, y, z);

@@ -1,7 +1,6 @@
 import {
-  Color3, DynamicTexture, Mesh, MeshBuilder, PhysicsAggregate, PhysicsShapeType, Scene, StandardMaterial,
-  Texture, TransformNode, Vector3, Vector4, VertexBuffer,
-} from '@babylonjs/core';
+  Color3, CreateBox, CreateLineSystem, CreatePlane, CreateSphere, DynamicTexture, Mesh, PhysicsAggregate, PhysicsShapeType, Scene, StandardMaterial, Texture, TransformNode, Vector3, Vector4, VertexBuffer,
+} from './babylon';
 
 // One Kolkata crossing at dusk: two streets, old shophouses with Bangla signs, tangled wires,
 // wet road, and the Howrah Bridge standing in the haze at the end of the main street.
@@ -144,7 +143,7 @@ function mat(scene: Scene, name: string, color: string, opts: Partial<{ spec: nu
 }
 
 function staticBox(scene: Scene, name: string, w: number, h: number, d: number, pos: Vector3, m: StandardMaterial, physics = true, faceUV?: Vector4[]): Mesh {
-  const b = MeshBuilder.CreateBox(name, { width: w, height: h, depth: d, faceUV, wrap: true }, scene);
+  const b = CreateBox(name, { width: w, height: h, depth: d, faceUV, wrap: true }, scene);
   b.position.copyFrom(pos);
   b.material = m;
   if (physics) new PhysicsAggregate(b, PhysicsShapeType.BOX, { mass: 0, friction: 0.8 }, scene);
@@ -221,7 +220,7 @@ export function buildCity(scene: Scene): City {
       const k = Math.floor(r() * SIGNS.length);
       const neon = r() < 0.4;
       const cell = new Vector4((k % 2) * 0.5, 1 - (Math.floor(k / 2) + 1) * 0.25, (k % 2) * 0.5 + 0.5, 1 - Math.floor(k / 2) * 0.25);
-      const sign = MeshBuilder.CreatePlane('sign', { width: Math.min(w - 1, 5.5), height: 1.3, updatable: true }, scene);
+      const sign = CreatePlane('sign', { width: Math.min(w - 1, 5.5), height: 1.3, updatable: true }, scene);
       // frontUVs only applies to double-sided planes, so pick the atlas cell by rewriting the UVs
       sign.setVerticesData(VertexBuffer.UVKind, [cell.x, cell.y, cell.z, cell.y, cell.z, cell.w, cell.x, cell.w]);
       sign.material = neon ? neonMat : signMat;
@@ -229,7 +228,7 @@ export function buildCity(scene: Scene): City {
       sign.lookAt(sign.position.subtract(outward)); // plane front faces -z by default, so look away from the street
       sign.freezeWorldMatrix();
       if (r() < 0.6) {
-        const aw = MeshBuilder.CreateBox('awning', { width: along === 'z' ? 1.6 : w - 1, height: 0.08, depth: along === 'z' ? w - 1 : 1.6 }, scene);
+        const aw = CreateBox('awning', { width: along === 'z' ? 1.6 : w - 1, height: 0.08, depth: along === 'z' ? w - 1 : 1.6 }, scene);
         aw.material = awningMats[Math.floor(r() * awningMats.length)];
         aw.position = base.add(outward.scale(0.8)).add(new Vector3(0, 3.3, 0));
         aw.rotation = along === 'z' ? new Vector3(0, 0, side * 0.25) : new Vector3(-side * 0.25, 0, 0);
@@ -256,7 +255,7 @@ export function buildCity(scene: Scene): City {
       const x = sx * (ROAD_W / 2 + 0.6);
       staticBox(scene, 'pole', 0.22, 7.5, 0.22, new Vector3(x, 3.75, z), poleMat);
       staticBox(scene, 'arm', 1.6, 0.1, 0.1, new Vector3(x - sx * 0.8, 7.2, z), poleMat, false);
-      const lamp = MeshBuilder.CreateSphere('lamp', { diameter: 0.45, segments: 6 }, scene);
+      const lamp = CreateSphere('lamp', { diameter: 0.45, segments: 6 }, scene);
       lamp.material = lampMat;
       lamp.position.set(x - sx * 1.5, 7.0, z);
       lamp.freezeWorldMatrix();
@@ -270,7 +269,7 @@ export function buildCity(scene: Scene): City {
   });
   for (const side of tops) for (let i = 0; i + 1 < side.length; i++) for (let k = 0; k < 3; k++) wireLines.push(sag(side[i].add(new Vector3(0, -k * 0.25, 0)), side[i + 1].add(new Vector3(0, -k * 0.3, 0)), 0.6 + k * 0.4));
   for (let i = 0; i < tops[0].length; i += 2) wireLines.push(sag(tops[0][i], tops[1][i], 1.1));
-  const wires = MeshBuilder.CreateLineSystem('wires', { lines: wireLines }, scene);
+  const wires = CreateLineSystem('wires', { lines: wireLines }, scene);
   wires.color = new Color3(0.06, 0.05, 0.05);
   wires.freezeWorldMatrix();
 
@@ -280,7 +279,7 @@ export function buildCity(scene: Scene): City {
   const bz = half + 130;
   const beam = (a: Vector3, b: Vector3, t = 0.8) => {
     const len = Vector3.Distance(a, b);
-    const m = MeshBuilder.CreateBox('truss', { width: t, height: t, depth: len }, scene);
+    const m = CreateBox('truss', { width: t, height: t, depth: len }, scene);
     m.material = steel;
     m.position = Vector3.Center(a, b);
     m.lookAt(b);

@@ -1,0 +1,65 @@
+name: Build Babylon prototype APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [ babylon-prototype ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Install Dependencies & Build Web App
+        run: |
+          npm install --legacy-peer-deps
+          npm run build
+          # The prototype page becomes the app's start page
+          cp dist/proto.html dist/index.html
+
+      - name: Configure & Generate Capacitor Android Project
+        run: |
+          npm install @capacitor/core @capacitor/cli @capacitor/android --legacy-peer-deps
+          rm -rf android capacitor.config.ts capacitor.config.js capacitor.config.json
+          echo "{\"appId\":\"com.rupal2k.banglargangster.proto\",\"appName\":\"BG Prototype\",\"webDir\":\"dist\"}" > capacitor.config.json
+          npx cap add android
+          npx cap sync android
+          sed 's/^package com.rupal2k.banglargangster;/package com.rupal2k.banglargangster.proto;/' android-overrides/MainActivity.java > android/app/src/main/java/com/rupal2k/banglargangster/proto/MainActivity.java
+
+      - name: Harden Gradle & Lock Landscape Orientation
+        run: |
+          sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:screenOrientation="landscape"/g' android/app/src/main/AndroidManifest.xml
+          cat << 'EOF' >> android/build.gradle
+          subprojects {
+              configurations.all {
+                  resolutionStrategy.eachDependency { DependencyResolveDetails details ->
+                      if (details.requested.group == 'org.jetbrains.kotlin' && details.requested.name.startsWith('kotlin-stdlib')) {
+                          details.useVersion '1.9.24'
+                      }
+                  }
+              }
+          }
+          EOF
+
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+          mv app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/Banglar-Gangster-Proto.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Banglar-Gangster-Proto-APK
+          path: android/app/build/outputs/apk/debug/Banglar-Gangster-Proto.apk

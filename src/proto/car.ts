@@ -1,7 +1,6 @@
 import {
-  Color3, Mesh, MeshBuilder, PhysicsAggregate, PhysicsEngineV2, PhysicsRaycastResult, PhysicsShapeType, Scene, StandardMaterial,
-  TransformNode, Vector3,
-} from '@babylonjs/core';
+  Color3, CreateBox, CreateCylinder, Mesh, PhysicsAggregate, PhysicsEngineV2, PhysicsRaycastResult, PhysicsShapeType, Scene, StandardMaterial, TransformNode, Vector3,
+} from './babylon';
 
 // Placeholder Ambassador taxi on Havok: one rigid box for the body, four raycast wheels that push it up
 // with springs and hold it with tyre grip. Arcade-tuned, not a simulation.
@@ -54,13 +53,13 @@ export class Car {
     const tail = m(scene, 'taillight', '#000000', '#ff3020');
 
     // The physics box is the lower body; everything else hangs off it
-    this.body = MeshBuilder.CreateBox('taxi', { width: HALF.w * 2, height: HALF.h * 2, depth: HALF.l * 2 }, scene);
+    this.body = CreateBox('taxi', { width: HALF.w * 2, height: HALF.h * 2, depth: HALF.l * 2 }, scene);
     this.body.material = yellow;
     this.body.position.copyFrom(pos);
     this.body.rotation.y = yaw;
     this.meshes.push(this.body);
     const part = (name: string, w: number, h: number, d: number, mat: StandardMaterial, x: number, y: number, z: number) => {
-      const b = MeshBuilder.CreateBox(name, { width: w, height: h, depth: d }, scene);
+      const b = CreateBox(name, { width: w, height: h, depth: d }, scene);
       b.material = mat;
       b.parent = this.body;
       b.position.set(x, y, z);
@@ -87,11 +86,11 @@ export class Car {
       const node = new TransformNode('wheelNode', scene);
       node.parent = this.body;
       node.position.set(x, ATTACH_Y - REST, z);
-      const w = MeshBuilder.CreateCylinder('wheel', { diameter: WHEEL_R * 2, height: 0.24, tessellation: 14 }, scene);
+      const w = CreateCylinder('wheel', { diameter: WHEEL_R * 2, height: 0.24, tessellation: 14 }, scene);
       w.material = tyre;
       w.rotation.z = Math.PI / 2;
       w.parent = node;
-      const hub = MeshBuilder.CreateCylinder('hub', { diameter: 0.3, height: 0.26, tessellation: 8 }, scene);
+      const hub = CreateCylinder('hub', { diameter: 0.3, height: 0.26, tessellation: 8 }, scene);
       hub.material = chrome;
       hub.rotation.z = Math.PI / 2;
       hub.parent = node;

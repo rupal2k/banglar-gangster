@@ -1,7 +1,6 @@
 import {
-  Color3, Color4, DirectionalLight, DynamicTexture, Engine, FreeCamera, GlowLayer, HavokPlugin, HemisphericLight,
-  MeshBuilder, PhysicsEngineV2, PhysicsRaycastResult, Scene, ShadowGenerator, StandardMaterial, Vector3,
-} from '@babylonjs/core';
+  Color3, Color4, CreateSphere, DirectionalLight, DynamicTexture, Engine, FreeCamera, GlowLayer, HavokPlugin, HemisphericLight, PhysicsEngineV2, PhysicsRaycastResult, Scene, ShadowGenerator, StandardMaterial, Vector3,
+} from './babylon';
 import HavokPhysics from '@babylonjs/havok';
 import havokWasmUrl from '@babylonjs/havok/lib/esm/HavokPhysics.wasm?url';
 import '../fonts.css';
@@ -46,7 +45,7 @@ async function main(): Promise<void> {
   g.fillStyle = grad;
   g.fillRect(0, 0, 4, 256);
   skyTex.update();
-  const sky = MeshBuilder.CreateSphere('sky', { diameter: 1600, segments: 12, sideOrientation: 1 }, scene);
+  const sky = CreateSphere('sky', { diameter: 1600, segments: 12, sideOrientation: 1 }, scene);
   const skyMat = new StandardMaterial('skyMat', scene);
   skyMat.emissiveTexture = skyTex;
   skyMat.disableLighting = true;
