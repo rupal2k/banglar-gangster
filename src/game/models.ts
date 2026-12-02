@@ -353,6 +353,8 @@ function createWheel(radius: number, width: number, rimColor = 0xcfd6de): THREE.
 /**
  * Build all 5 requested composite vehicle types (3-12 parts each, grounded at y=0, facing +Z)
  */
+export const TAXI_YELLOW = 0xf2c230;
+
 export function buildVehicle(
   id: string,
   type: VehicleType,
@@ -553,7 +555,8 @@ export function buildVehicle(
     leanGroup.add(engine, tank, seat, tailCowl, fairing, shield, exhaustL, exhaustR, lamp, tailL, forkG);
   } else if (type === 'car') {
     const isSuv = paintHex === 0x3b6e5c;
-    label = isSuv ? 'Coastal SUV' : 'Sport Coupe';
+    const isTaxi = paintHex === TAXI_YELLOW; // Kolkata yellow cab: boxy, no spoiler, roof sign
+    label = isSuv ? 'City SUV' : isTaxi ? 'Yellow Taxi' : 'Sport Coupe';
     radius = 2.15;
     height = isSuv ? 1.9 : 1.55;
     seatOffset.set(-0.35, 0.65, -0.1);
@@ -593,7 +596,13 @@ export function buildVehicle(
 
     root.add(chassis, frontBump, rearBump, cabin, roof, grille, hlL, hlR, tlL, tlR);
 
-    if (!isSuv) {
+    if (isTaxi) {
+      const sign = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.2, 0.32), new THREE.MeshStandardMaterial({ color: 0x1c1c1c, roughness: 0.6 }));
+      sign.position.set(0, 1.0 + cabH + 0.08, cabZ);
+      const band = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.08, 4.37), new THREE.MeshStandardMaterial({ color: 0x1c1c1c, roughness: 0.5 }));
+      band.position.set(0, 0.86, 0);
+      root.add(sign, band);
+    } else if (!isSuv) {
       const spoiler = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.08, 0.28), darkMetal);
       spoiler.position.set(0, 1.15, -1.96);
       const strutL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.22, 0.14), darkMetal);
@@ -617,7 +626,7 @@ export function buildVehicle(
       if (isFront) frontWheels.push(w);
     });
   } else if (type === 'plane') {
-    label = 'Coastal Stunt Plane';
+    label = 'Stunt Plane';
     radius = 3.2;
     height = 2.6;
     seatOffset.set(0, 1.15, 0.2);

@@ -87,7 +87,7 @@ export const MAIN_MISSIONS: MainMissionMeta[] = [
     title: 'Rooftop Sniping Drop',
     tag: '300m Snipe',
     shortDesc: 'Land a helicopter on the tallest skyscraper roof, step out, and snipe a boss 300m away using the 4.0x Sniper.',
-    summary: '300-meter rooftop shot confirmed and chopper returned to Suncoast Airfield!',
+    summary: '300-meter rooftop shot confirmed and chopper returned to Dum Dum Airfield!',
     nextTitle: 'The Triathlon',
     tacticalId: 'rooftop_snipe',
   },
@@ -104,7 +104,7 @@ export const MAIN_MISSIONS: MainMissionMeta[] = [
     title: 'Airfield Takeover',
     tag: 'Heist',
     shortDesc: 'Snipe 3 watchtower guards from outside the fence, drive a car through the gate, and hijack the private stunt plane.',
-    summary: 'Airborne! You breached Suncoast Airfield and hijacked the Syndicate private stunt plane.',
+    summary: 'Airborne! You breached Dum Dum Airfield and hijacked the Syndicate private stunt plane.',
     nextTitle: 'Blackout',
   },
   {
@@ -112,7 +112,7 @@ export const MAIN_MISSIONS: MainMissionMeta[] = [
     title: 'Blackout',
     tag: 'Sabotage Air',
     shortDesc: 'Fly a helicopter to 4 skyscraper rooftops and destroy 4 glowing power generators with your sniper rifle.',
-    summary: 'City power grid offline! Suncoast City is plunged into darkness—time for the Final Showdown.',
+    summary: 'City power grid offline! Kolkata is plunged into darkness—time for the Final Showdown.',
     nextTitle: 'Final Showdown',
   },
   {
@@ -120,7 +120,7 @@ export const MAIN_MISSIONS: MainMissionMeta[] = [
     title: 'Final Showdown',
     tag: 'Grand Finale',
     shortDesc: 'Land on the main skyscraper helipad and defeat the Syndicate Crime Lord and his guards.',
-    summary: 'The Syndicate Crime Lord is defeated and Suncoast City is free!',
+    summary: 'The Syndicate Crime Lord is defeated and Kolkata is free!',
     nextTitle: '',
   },
 ];
@@ -148,7 +148,7 @@ interface PowerGeneratorProp {
   beamMesh: THREE.Mesh;
 }
 
-const CAMPAIGN_TITLE = 'Operation: Suncoast Takedown';
+const CAMPAIGN_TITLE = 'Operation: Kolkata Takedown';
 const TOTAL_MAIN_MISSIONS = MAIN_MISSIONS.length;
 
 // Mission 2: 5 street checkpoints
@@ -884,7 +884,7 @@ export class MissionController {
 
     if (this.missionIndex >= TOTAL_MAIN_MISSIONS) {
       this.status = 'victory';
-      this.callbacks.onStatus('YOU SAVED SUNCOAST CITY! Operation: Suncoast Takedown Complete!');
+      this.callbacks.onStatus('YOU SAVED KOLKATA! Operation: Kolkata Takedown Complete!');
     } else {
       this.status = 'stage_complete';
       this.callbacks.onStatus(
@@ -915,7 +915,7 @@ export class MissionController {
     this.blackoutVictory = false;
     this.world.setBlackout(0);
     this.setupMission(1);
-    this.callbacks.onStatus('Operation: Suncoast Takedown — Mission 1 Started');
+    this.callbacks.onStatus('Operation: Kolkata Takedown — Mission 1 Started');
   }
 
   private updateAerialRingVisuals(): void {
@@ -1112,7 +1112,7 @@ export class MissionController {
           this.setBeacon(null);
           this.callbacks.onCheckpointSound();
           this.updateAerialRingVisuals();
-          this.callbacks.onStatus('Fly through all 4 glowing aerial rings above Suncoast City!');
+          this.callbacks.onStatus('Fly through all 4 glowing aerial rings above Kolkata!');
         }
       } else {
         const activeRing = this.ringMeshes[this.ringIdx];
@@ -1518,7 +1518,7 @@ export class MissionController {
         objective = 'Head to the airfield and board a stunt plane or helicopter';
         progressText = 'Rings 0/4';
       } else {
-        objective = 'Fly through 4 glowing aerial rings above Suncoast City';
+        objective = 'Fly through 4 glowing aerial rings above Kolkata';
         progressText = `Rings ${this.ringIdx}/${AERIAL_RINGS.length}`;
       }
     } else if (this.missionIndex === 9) {

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { BoxCollider, CoverNode, GraphicsQuality } from './types';
 import { ProceduralTextureSet } from './textures';
+import { addStreetWires, makeShopfrontTexture } from './kolkata';
 
 export interface WorldData {
   colliders: BoxCollider[];
@@ -64,9 +65,9 @@ export function buildOpenWorld(
   const patrolPoints: THREE.Vector3[] = [];
 
   // Sky, Light Distant Coastal Fog (near: 180, far: 650) & Dynamic Gradient Sky Dome
-  const horizonHex = 0xa8d1ec;
+  const horizonHex = 0xe0d2b0; // humid Kolkata haze
   scene.background = new THREE.Color(horizonHex);
-  const fog = new THREE.Fog(horizonHex, 180, 650);
+  const fog = new THREE.Fog(horizonHex, 140, 560);
   scene.fog = fog;
 
   const sunDir = new THREE.Vector3(110, 140, 88).normalize();
@@ -74,11 +75,11 @@ export function buildOpenWorld(
     uniforms: {
       uSunDir: { value: sunDir.clone() },
       uTime: { value: 0 },
-      uZenithColor: { value: new THREE.Color(0x2867a8) },
-      uMidSkyColor: { value: new THREE.Color(0x6fb2e2) },
+      uZenithColor: { value: new THREE.Color(0x5a8db5) },
+      uMidSkyColor: { value: new THREE.Color(0xa8c4cf) },
       uHorizonColor: { value: new THREE.Color(horizonHex) },
       uSunColor: { value: new THREE.Color(0xfff6dc) },
-      uGlowColor: { value: new THREE.Color(0xffc978) },
+      uGlowColor: { value: new THREE.Color(0xffb562) },
     },
     vertexShader: `
       varying vec3 vWorldDir;
@@ -160,12 +161,12 @@ export function buildOpenWorld(
   scene.add(skyDome);
 
   // 3-Point Coastal Lighting Rig: Crisp Daylight Contrast without Washed-Out Glare
-  const hemi = new THREE.HemisphereLight(0xaad9ff, 0x6f614c, 0.72);
+  const hemi = new THREE.HemisphereLight(0xf0e2c4, 0x7a5f45, 0.78);
   hemi.position.set(0, 140, 0);
   scene.add(hemi);
 
   const sunOffset = sunDir.clone().multiplyScalar(195);
-  const sun = new THREE.DirectionalLight(0xfff0d1, 1.85);
+  const sun = new THREE.DirectionalLight(0xffe2b0, 1.8);
   sun.position.copy(sunOffset);
   sun.castShadow = !isSoftwareGl;
   if (!isSoftwareGl) {
@@ -309,6 +310,8 @@ export function buildOpenWorld(
     road.receiveShadow = true;
     scene.add(road);
   });
+
+  addStreetWires(scene, nsRoadXs, ewRoadZs, computeTerrainHeight);
 
   // Populate clean sidewalk patrol waypoints for NPCs
   const sidewalkCoords: [number, number][] = [
@@ -487,6 +490,8 @@ export function buildOpenWorld(
   });
 
   const buildingWallMats: THREE.MeshStandardMaterial[] = [];
+  const shopTextures = [0, 1, 2].map(makeShopfrontTexture);
+  const shopMat = (map: THREE.Texture) => new THREE.MeshStandardMaterial({ map, roughness: 0.8, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: 0.12 });
 
   buildings.forEach((b) => {
     const group = new THREE.Group();
@@ -503,7 +508,7 @@ export function buildOpenWorld(
       emissive: new THREE.Color(0xffe6b3),
       emissiveIntensity: 0.34,
       roughness: 1.0,
-      metalness: 0.26,
+      metalness: 0.02,
       envMapIntensity: 1.25,
     });
     buildingWallMats.push(wallMat);
@@ -521,7 +526,13 @@ export function buildOpenWorld(
     group.add(body);
 
     // 2. Ground-floor storefront podium
-    const podium = new THREE.Mesh(new THREE.BoxGeometry(b.w + 0.5, 3.6, b.d + 0.5), lobbyMat);
+    const shopTex = shopTextures[buildings.indexOf(b) % shopTextures.length].clone();
+    shopTex.repeat.set(Math.max(1, Math.round(b.w / 14)), 1);
+    shopTex.needsUpdate = true;
+    const podium = new THREE.Mesh(
+      new THREE.BoxGeometry(b.w + 0.5, 3.6, b.d + 0.5),
+      [shopMat(shopTex), shopMat(shopTex), lobbyMat, lobbyMat, shopMat(shopTex), shopMat(shopTex)]
+    );
     podium.position.y = 1.8;
     group.add(podium);
 
@@ -1023,8 +1034,8 @@ export function buildOpenWorld(
     rimLight.intensity = quality === 'low' ? 0.22 : quality === 'medium' ? 0.34 : 0.4;
   };
 
-  const dayZenith = new THREE.Color(0x2867a8);
-  const dayMid = new THREE.Color(0x6fb2e2);
+  const dayZenith = new THREE.Color(0x5a8db5);
+  const dayMid = new THREE.Color(0xa8c4cf);
   const dayHorizon = new THREE.Color(horizonHex);
   const nightZenith = new THREE.Color(0x040712);
   const nightMid = new THREE.Color(0x0a1326);

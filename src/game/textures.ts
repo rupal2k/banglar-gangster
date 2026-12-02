@@ -323,11 +323,12 @@ export function createProceduralTextures(renderer: THREE.WebGLRenderer): Procedu
   const vehicleMetalBump = track(finishTexture(vmBC, maxAniso, 2, 2, false));
 
   // 8. Architectural Concrete Building Facades PBR Sets (Albedo + Roughness + Bump + Lit Windows Emissive)
+  // Old north-Kolkata houses: lime-washed ochre, salmon, sea-green and brick, with green louvred shutters.
   const palettes = [
-    { wall: '#e2dbd0', wallDark: '#cfc6b8', trim: '#b7aea0', glass: '#26435c', highlight: '#89b7d6', lit: '#ffe1a8' },
-    { wall: '#d3dce3', wallDark: '#becad4', trim: '#98a9b8', glass: '#1f384e', highlight: '#76a5c9', lit: '#d8f0ff' },
-    { wall: '#dfd0bc', wallDark: '#cbb89f', trim: '#ad987e', glass: '#2d4454', highlight: '#8eb1c7', lit: '#ffdfa0' },
-    { wall: '#c7ced4', wallDark: '#b2bbc4', trim: '#8f9ba6', glass: '#1d3042', highlight: '#6d94b3', lit: '#fff0c4' },
+    { wall: '#d9b26a', wallDark: '#b98f4e', trim: '#efe3c8', glass: '#2a2a24', highlight: '#5c8a5a', lit: '#ffd58a', shutter: '#2f6b46' },
+    { wall: '#d99a83', wallDark: '#b9786a', trim: '#f2e6d6', glass: '#2b2420', highlight: '#4f7f8c', lit: '#ffe0a6', shutter: '#2e5e6b' },
+    { wall: '#9cc5b4', wallDark: '#7ea392', trim: '#eef0e4', glass: '#202826', highlight: '#7a5a3a', lit: '#ffd892', shutter: '#6b3f2a' },
+    { wall: '#b5654a', wallDark: '#93503b', trim: '#e8dcc4', glass: '#231d1a', highlight: '#3f6b4c', lit: '#ffcf80', shutter: '#2f5a3e' },
   ];
 
   const facadePbr: FacadePbrSet[] = palettes.map((pal, idx) => {
@@ -385,41 +386,48 @@ export function createProceduralTextures(renderer: THREE.WebGLRenderer): Procedu
         const winSeed = hash2d(col + idx * 7, row, 41);
         const isLit = winSeed > 0.64;
 
-        // Recessed shadow bezel
-        f.fillStyle = 'rgba(18,24,30,0.48)';
-        f.fillRect(wx - 3, wy - 3, ww + 6, wh + 6);
-
-        // Window glass gradient (sky reflection + interior depth)
-        const gGrad = f.createLinearGradient(wx, wy, wx, wy + wh);
-        if (isLit) {
-          gGrad.addColorStop(0, pal.highlight);
-          gGrad.addColorStop(0.35, pal.lit);
-          gGrad.addColorStop(1, '#c99b52');
-        } else {
-          gGrad.addColorStop(0, pal.highlight);
-          gGrad.addColorStop(0.42, pal.glass);
-          gGrad.addColorStop(1, '#142330');
-        }
-        f.fillStyle = gGrad;
-        f.fillRect(wx, wy, ww, wh);
-
-        // Diagonal specular reflection glint across pane
-        f.fillStyle = 'rgba(255,255,255,0.20)';
-        f.beginPath();
-        f.moveTo(wx + 4, wy + 4);
-        f.lineTo(wx + ww * 0.62, wy + 4);
-        f.lineTo(wx + ww * 0.28, wy + wh - 4);
-        f.lineTo(wx + 4, wy + wh - 4);
-        f.closePath();
-        f.fill();
-
-        // Center mullion + transom bar
+        // Window recess + cream surround
         f.fillStyle = pal.trim;
-        f.fillRect(wx + ww * 0.5 - 2, wy, 4, wh);
-        f.fillRect(wx, wy + wh * 0.54, ww, 3);
+        f.fillRect(wx - 7, wy - 7, ww + 14, wh + 12);
+        f.fillStyle = 'rgba(18,14,10,0.55)';
+        f.fillRect(wx - 2, wy - 2, ww + 4, wh + 4);
+
+        if (isLit) {
+          // Open window, warm room light inside
+          const gGrad = f.createLinearGradient(wx, wy, wx, wy + wh);
+          gGrad.addColorStop(0, pal.lit);
+          gGrad.addColorStop(1, '#a8743a');
+          f.fillStyle = gGrad;
+          f.fillRect(wx, wy, ww, wh);
+        } else {
+          // Closed louvred shutters (two leaves)
+          f.fillStyle = pal.shutter;
+          f.fillRect(wx, wy, ww, wh);
+          f.fillStyle = 'rgba(0,0,0,0.28)';
+          for (let ly = wy + 5; ly < wy + wh; ly += 7) f.fillRect(wx, ly, ww, 2);
+          f.fillStyle = 'rgba(255,255,255,0.10)';
+          for (let ly = wy + 3; ly < wy + wh; ly += 7) f.fillRect(wx, ly, ww, 1);
+        }
+        f.fillStyle = 'rgba(10,8,6,0.6)';
+        f.fillRect(wx + ww * 0.5 - 1.5, wy, 3, wh);
+
+        // Wrought-iron balcony rail on alternate floors
+        if (row % 2 === 1) {
+          const by = wy + wh + 4;
+          f.fillStyle = '#1e1e1c';
+          f.fillRect(wx - 10, by - 18, ww + 20, 3);
+          f.fillRect(wx - 10, by + 4, ww + 20, 4);
+          for (let bx = wx - 8; bx < wx + ww + 10; bx += 6) f.fillRect(bx, by - 16, 2, 20);
+        }
+        // Rain streak under the sill
+        const streak = f.createLinearGradient(0, wy + wh, 0, wy + wh + 60);
+        streak.addColorStop(0, 'rgba(40,32,22,0.30)');
+        streak.addColorStop(1, 'rgba(40,32,22,0)');
+        f.fillStyle = streak;
+        f.fillRect(wx + 4, wy + wh + 6, ww - 8, 60);
 
         // RoughnessMap: glossy glass (~0.14 = #242424) so environment reflects sharply on windows!
-        rCtx.fillStyle = '#222222';
+        rCtx.fillStyle = isLit ? '#555555' : '#c8c8c8';
         rCtx.fillRect(wx >> 1, wy >> 1, ww >> 1, wh >> 1);
         rCtx.fillStyle = '#b8b8b8';
         rCtx.fillRect((wx + ww * 0.5 - 2) >> 1, wy >> 1, 2, wh >> 1);

@@ -22,7 +22,7 @@ import {
 import { createProceduralTextures, ProceduralTextureSet } from './textures';
 import { SoundEngine } from './audio';
 import { buildOpenWorld, WorldData } from './world';
-import { buildHumanoid, buildVehicle } from './models';
+import { buildHumanoid, buildVehicle, TAXI_YELLOW } from './models';
 import { updateVehiclePhysics, VehicleInput } from './vehicles';
 import { alertNpcsOfThreat, spawnInitialNpcs, updateNpcs } from './npcAI';
 import { MAIN_MISSIONS, MissionController } from './missions';
@@ -137,7 +137,7 @@ export class OpenWorldEngine {
   private nearbyVehicle: VehicleEntity | null = null;
   private npcs: NpcEntity[] = [];
   private activeMode: MissionMode = 'story';
-  private storyIndex = 1; // 1..12 unified Operation: Suncoast Takedown
+  private storyIndex = 1; // 1..12 unified Operation: Kolkata Takedown
   private completedMissions = 0;
   private missions!: MissionController;
   private sideMissions!: SideMissionController;
@@ -272,7 +272,7 @@ export class OpenWorldEngine {
     // Spawn 16 calmer human-like city NPCs
     this.npcs = spawnInitialNpcs(this.scene, this.world, this.textures.contactShadow, !this.isSoftwareGl);
 
-    // Initialize 8-mission linear adventure storyline: Operation: Suncoast Takedown
+    // Initialize 8-mission linear adventure storyline: Operation: Kolkata Takedown
     this.missions = new MissionController(
       this.scene,
       this.world,
@@ -400,7 +400,7 @@ export class OpenWorldEngine {
       // Right next to starting plaza so players can ride immediately!
       { id: 'bike-1', type: 'bicycle', x: -3.5, z: -2.5, yaw: 0.4, color: 0x22a87c },
       { id: 'moto-1', type: 'motorcycle', x: 2.5, z: -4.5, yaw: -0.35, color: 0xd93829 },
-      { id: 'car-1', type: 'car', x: 8.5, z: 4.5, yaw: Math.PI, color: 0x2567ba },
+      { id: 'car-1', type: 'car', x: 8.5, z: 4.5, yaw: Math.PI, color: TAXI_YELLOW },
       { id: 'heli-1', type: 'helicopter', x: 29, z: -8, yaw: -Math.PI * 0.5, color: 0xeb9b23 },
       // Second car, bike & motorcycle across downtown
       { id: 'car-2', type: 'car', x: -34, z: -6, yaw: 0, color: 0x3b6e5c },
@@ -660,7 +660,7 @@ export class OpenWorldEngine {
     this.showStatus(
       this.touchControlsEnabled
         ? 'Use left stick to move · Drag right screen to look'
-        : 'Explore Suncoast — Walk, fight, or press E near any vehicle'
+        : 'Explore Kolkata — Walk, fight, or press E near any vehicle'
     );
     if (!this.isTouchDevice && !this.touchControlsEnabled) {
       try {
@@ -1981,7 +1981,7 @@ export class OpenWorldEngine {
 
   private updateCamera(dt: number): void {
     if (!this.started) {
-      // Smooth orbital showcase over Suncoast Plaza before starting
+      // Smooth orbital showcase over Kolkata square before starting
       this.introAngle += dt * 0.16;
       const r = 34;
       this.camera.position.set(
@@ -2465,7 +2465,7 @@ export class OpenWorldEngine {
         return {
           ...raw,
           mode: 'story' as const,
-          campaignTitle: 'Operation: Suncoast Takedown',
+          campaignTitle: 'Operation: Kolkata Takedown',
           missionIndex: this.storyIndex,
           totalMissions: MAIN_MISSIONS.length,
           title: meta.title,

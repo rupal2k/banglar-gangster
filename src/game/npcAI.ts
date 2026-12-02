@@ -15,7 +15,7 @@ const CALLOUTS = {
   armed: ['Stay back!', 'Keep away!', 'Taking cover!'],
   security: ['Hold it!', 'Drop the weapon!', 'Taking cover!'],
   syndicate: ['Intruder! Stop them!', 'Taking cover!', 'Flank them!', 'Lock it down!'],
-  boss: ['Suncoast belongs to the Syndicate!', 'Finish them!', 'You will not leave this roof!'],
+  boss: ['Kolkata belongs to the Syndicate!', 'Finish them!', 'You will not leave this roof!'],
   retreat: ['Falling back!', 'Too hot—backing off!'],
   dodgeCar: ['Whoa—watch the road!', 'Hey! Careful!'],
 };

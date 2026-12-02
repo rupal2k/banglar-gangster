@@ -40,7 +40,7 @@ const INITIAL_HUD: HudSnapshot = {
   enemyMarkers: [],
   mission: {
     mode: 'story',
-    campaignTitle: 'Operation: Suncoast Takedown',
+    campaignTitle: 'Operation: Kolkata Takedown',
     missionIndex: 1,
     totalMissions: 12,
     title: 'Street Intel',

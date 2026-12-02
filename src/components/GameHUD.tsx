@@ -27,6 +27,7 @@ import {
 import { GraphicsQuality, HudSnapshot, VehicleType, WEAPONS, WeaponId } from '../game/types';
 import { MAIN_MISSIONS } from '../game/missions';
 import { MobileControls } from './MobileControls';
+import { setLang, t, useLang } from '../i18n';
 
 interface GameHUDProps {
   hud: HudSnapshot;
@@ -253,6 +254,12 @@ export const GameHUD: React.FC<GameHUDProps> = ({
   onTouchVehicleToggle,
   onTouchCycleWeapon,
 }) => {
+  const lang = useLang();
+  const langButton = (cls: string) => (
+    <button type="button" onClick={() => setLang(lang === 'bn' ? 'en' : 'bn')} aria-label={t('Language')} className={cls}>
+      {lang === 'bn' ? 'English' : 'বাংলা'}
+    </button>
+  );
   const [dockOpen, setDockOpen] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isPortrait, setIsPortrait] = useState(false);
@@ -472,7 +479,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
         >
           <div className="flex items-center justify-between gap-3">
             <span className="font-display text-xs sm:text-sm font-semibold tracking-wide text-zinc-100 whitespace-nowrap">
-              Suncoast
+              {t('Kolkata')}
             </span>
             <span className="font-mono-num text-[11px] sm:text-xs text-zinc-400">
               KO {hud.takedowns}
@@ -481,7 +488,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
 
           <div className="flex flex-col gap-1">
             <div className="flex items-center justify-between text-[11px] sm:text-xs text-zinc-300">
-              <span>Health</span>
+              <span>{t('Health')}</span>
               <span className="font-mono-num font-semibold text-zinc-100">{hud.hp}</span>
             </div>
             <div className="h-1.5 sm:h-2 w-full rounded-sm bg-zinc-800 overflow-hidden">
@@ -509,7 +516,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
               <>
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-medium text-amber-400 truncate max-w-[96px] sm:max-w-[130px]">
-                    {hud.activeVehicle.label}
+                    {t(hud.activeVehicle.label)}
                   </span>
                   <span className="font-mono-num text-zinc-100 whitespace-nowrap">
                     {hud.activeVehicle.speedKmh} km/h
@@ -520,7 +527,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                 </div>
                 <div className="flex flex-col gap-0.5">
                   <div className="flex items-center justify-between text-[10px] text-zinc-400">
-                    <span>{hud.activeVehicle.destroyed ? 'Wrecked' : 'Hull'}</span>
+                    <span>{hud.activeVehicle.destroyed ? t('Wrecked') : t('Hull')}</span>
                     <span className="font-mono-num text-zinc-200">
                       {hud.activeVehicle.hp}/{hud.activeVehicle.maxHp}
                     </span>
@@ -544,16 +551,16 @@ export const GameHUD: React.FC<GameHUDProps> = ({
             ) : (
               <div className="flex items-center justify-between gap-2">
                 <span className="font-medium text-zinc-200">
-                  {spec.name}
+                  {t(spec.name)}
                   {hud.stance !== 'stand' && (
                     <span className="ml-1.5 text-[10px] font-semibold text-emerald-400">
-                      {hud.stance === 'prone' ? 'Prone' : 'Crouch'}
+                      {hud.stance === 'prone' ? t('Prone') : t('Crouch')}
                     </span>
                   )}
                 </span>
                 <span className="font-mono-num text-zinc-100">
                   {spec.isMelee
-                    ? 'Melee'
+                    ? t('Melee')
                     : hud.reloading
                       ? `${Math.round(hud.reloadProgress * 100)}%`
                       : `${hud.ammo}/${hud.magSize}`}
@@ -576,7 +583,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
         </div>
       )}
 
-      {/* Top-Center Mission Tracker Banner ('Operation: Suncoast Takedown') + Touch Toolbar */}
+      {/* Top-Center Mission Tracker Banner ('Operation: Kolkata Takedown') + Touch Toolbar */}
       {hud.started && (
         <div
           className="pointer-events-auto fixed left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-1.5 max-w-[calc(100vw-240px)] sm:max-w-[440px]"
@@ -587,7 +594,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
             <div className="flex items-center justify-between gap-2 text-[10px] sm:text-[11px]">
               <span className="flex items-center gap-1.5 font-display font-semibold truncate text-amber-400">
                 <Flag className="w-3 h-3 shrink-0" />
-                Mission {hud.mission.missionIndex}/{hud.mission.totalMissions}: {hud.mission.title}
+                {t('Mission {i}/{n}', { i: hud.mission.missionIndex, n: hud.mission.totalMissions })}: {t(hud.mission.title)}
               </span>
               <div className="flex items-center gap-1.5 shrink-0 font-mono-num">
                 {hud.mission.timerSec !== null && (
@@ -650,7 +657,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                 onClick={() => setMobileMenuOpen((v) => !v)}
                 className="px-2.5 py-1 rounded-md text-xs font-medium text-zinc-100 bg-zinc-900 hover:bg-zinc-800 whitespace-nowrap cursor-pointer"
               >
-                {mobileMenuOpen ? 'Close Vehicles' : 'Vehicles'}
+                {mobileMenuOpen ? t('Close Vehicles') : t('Vehicles')}
               </button>
               <button
                 type="button"
@@ -686,7 +693,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                   className="px-2 py-1 rounded-md text-xs font-medium text-amber-400 bg-zinc-900 hover:bg-zinc-800 whitespace-nowrap cursor-pointer"
                   title="Hide Touch Overlay"
                 >
-                  Desktop
+                  {t('Desktop')}
                 </button>
               )}
             </div>
@@ -717,7 +724,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                     }`}
                   >
                     <Icon className="w-3.5 h-3.5 shrink-0" />
-                    {vs.label}
+                    {t(vs.label)}
                   </button>
                 );
               })}
@@ -734,7 +741,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                 onClick={() => void tryLockLandscape()}
                 className="px-2 py-0.5 rounded bg-amber-500 text-zinc-950 font-semibold whitespace-nowrap cursor-pointer"
               >
-                Lock
+                {t('Lock')}
               </button>
               <button
                 type="button"
@@ -761,11 +768,11 @@ export const GameHUD: React.FC<GameHUDProps> = ({
           <MiniRadar hud={hud} compact={isCompactHeight} />
           {!isCompactHeight && (
             <div className="flex items-center gap-2 text-[11px] text-zinc-300 bg-zinc-950/75 px-2.5 py-1 rounded border border-white/10">
-              <span className="text-amber-400">Ground</span>
+              <span className="text-amber-400">{t('Ground')}</span>
               <span aria-hidden="true">·</span>
-              <span className="text-sky-400">Air</span>
+              <span className="text-sky-400">{t('Air')}</span>
               <span aria-hidden="true">·</span>
-              <span className="text-red-400">Hostile</span>
+              <span className="text-red-400">{t('Hostile')}</span>
             </div>
           )}
         </div>
@@ -876,10 +883,10 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                 {hud.weapon === 'sniper'
                   ? hud.aiming
                     ? '4x On'
-                    : 'Scope'
+                    : t('Scope')
                   : hud.aiming
-                    ? 'Zoom On'
-                    : 'Aim'}
+                    ? t('Zoom On')
+                    : t('Aim')}
               </span>
             </button>
           )}
@@ -896,7 +903,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
           >
             <ChevronDown className="w-4 h-4" />
             <span className="text-[11px] leading-none font-semibold whitespace-nowrap">
-              Crouch
+              {t('Crouch')}
             </span>
           </button>
           <button
@@ -912,7 +919,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
           >
             <ArrowDownToLine className="w-4 h-4" />
             <span className="text-[11px] leading-none font-semibold whitespace-nowrap">
-              Lie Down
+              {t('Lie Down')}
             </span>
           </button>
         </div>
@@ -937,12 +944,12 @@ export const GameHUD: React.FC<GameHUDProps> = ({
           )}
           {hud.nearbyVehicle && !hud.activeVehicle && !touchEnabled && (
             <div className="bg-zinc-950/90 border border-amber-400/50 text-zinc-100 px-3.5 py-1.5 rounded-md text-xs font-medium whitespace-nowrap">
-              Press <span className="font-mono-num text-amber-400 font-semibold">E</span> to board {hud.nearbyVehicle.label}
+              {lang === 'bn' ? <><span className="font-mono-num text-amber-400 font-semibold">E</span> চাপো, {t(hud.nearbyVehicle.label)}-এ ওঠো</> : <>Press <span className="font-mono-num text-amber-400 font-semibold">E</span> to board {hud.nearbyVehicle.label}</>}
             </div>
           )}
           {hud.nearbyVehicle && !hud.activeVehicle && touchEnabled && (
             <div className="bg-zinc-950/88 border border-amber-400/50 text-zinc-100 px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap">
-              Tap <span className="text-amber-400 font-semibold">Board</span> for {hud.nearbyVehicle.label}
+              {lang === 'bn' ? <><span className="text-amber-400 font-semibold">ওঠো</span> টিপে {t(hud.nearbyVehicle.label)}-এ চড়ো</> : <>Tap <span className="text-amber-400 font-semibold">Board</span> for {hud.nearbyVehicle.label}</>}
             </div>
           )}
           {hud.statusBanner && (
@@ -962,7 +969,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
             className="mb-1.5 flex items-center gap-1.5 px-3 py-1 rounded-md bg-zinc-950/88 border border-white/12 text-xs font-medium text-zinc-300 hover:text-white hover:border-white/25 transition-colors cursor-pointer whitespace-nowrap"
           >
             {dockOpen ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronUp className="w-3.5 h-3.5" />}
-            {dockOpen ? 'Hide Controls (H)' : 'Show Controls (H)'}
+            {dockOpen ? t('Hide Controls (H)') : t('Show Controls (H)')}
           </button>
 
           {dockOpen && (
@@ -985,14 +992,14 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                     >
                       <span className="font-mono-num opacity-75 mr-1">{w.key}</span>
                       {w.id === 'sniper'
-                        ? 'Sniper'
+                        ? t('Sniper')
                         : w.id === 'smg'
-                          ? 'SMG'
+                          ? t('SMG')
                           : w.id === 'shotgun'
-                            ? 'Shotgun'
+                            ? t('Shotgun')
                             : w.id === 'pistol'
-                              ? 'Pistol'
-                              : 'Fists'}
+                              ? t('Pistol')
+                              : t('Fists')}
                     </button>
                   );
                 })}
@@ -1022,7 +1029,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                       }`}
                     >
                       <Icon className="w-3.5 h-3.5 shrink-0" />
-                      {vs.label}
+                      {t(vs.label)}
                     </button>
                   );
                 })}
@@ -1039,7 +1046,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                   title="Switch Camera Distance (V)"
                 >
                   <Eye className="w-3.5 h-3.5" />
-                  {hud.cameraMode === 'third' ? 'Wide' : 'Close'}
+                  {hud.cameraMode === 'third' ? t('Wide') : t('Close')}
                 </button>
                 <button
                   type="button"
@@ -1048,7 +1055,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                   title="Toggle Audio (M)"
                 >
                   {hud.muted ? <VolumeX className="w-3.5 h-3.5 text-red-400" /> : <Volume2 className="w-3.5 h-3.5" />}
-                  {hud.muted ? 'Muted' : 'Sound'}
+                  {hud.muted ? t('Muted') : t('Sound')}
                 </button>
                 <button
                   type="button"
@@ -1057,7 +1064,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                   title="Enable Mobile Touch Controls Overlay"
                 >
                   <Gamepad2 className="w-3.5 h-3.5 text-amber-400" />
-                  Touch
+                  {t('Touch')}
                 </button>
                 <button
                   type="button"
@@ -1066,38 +1073,40 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                   title="Pause & Graphics Settings (P / Esc)"
                 >
                   <Pause className="w-3.5 h-3.5 text-amber-400" />
-                  Pause
+                  {t('Pause')}
                 </button>
               </div>
 
               {/* Compact Key Legend */}
               <div className="w-full text-center text-[11px] text-zinc-400 pt-0.5">
                 {hud.activeVehicle?.type === 'plane'
-                  ? 'W/S Throttle · Space Climb · C Dive · A/D Bank · Shift Boost · E Exit'
+                  ? t('W/S Throttle · Space Climb · C Dive · A/D Bank · Shift Boost · E Exit')
                   : hud.activeVehicle?.type === 'helicopter'
-                    ? 'Space Ascend · C Descend · W/S Pitch · A/D Yaw · Q/Z Strafe · E Exit'
+                    ? t('Space Ascend · C Descend · W/S Pitch · A/D Yaw · Q/Z Strafe · E Exit')
                     : hud.activeVehicle
-                      ? 'W/S Drive · A/D Steer · Shift Boost · Space Brake/Hop · E Exit'
-                      : 'WASD Move · C Crouch · Z Lie Down · Space Jump · Click Shoot · Right-Click Optical Zoom · R Reload · E Vehicle'}
+                      ? t('W/S Drive · A/D Steer · Shift Boost · Space Brake/Hop · E Exit')
+                      : t('WASD Move · C Crouch · Z Lie Down · Space Jump · Click Shoot · Right-Click Optical Zoom · R Reload · E Vehicle')}
               </div>
             </div>
           )}
         </div>
       )}
 
-      {/* Responsive Start Overlay — Single Unified 12-Mission Campaign ('Operation: Suncoast Takedown') */}
+      {/* Responsive Start Overlay — Single Unified 12-Mission Campaign ('Operation: Kolkata Takedown') */}
       {!hud.started && (
         <div className="pointer-events-auto fixed inset-0 z-40 flex items-center justify-center bg-zinc-950/50 p-3 sm:p-6">
           <div className="w-full max-w-lg max-h-[92dvh] overflow-y-auto bg-zinc-950/94 border border-white/15 rounded-xl p-4 sm:p-6 text-left shadow-2xl">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white leading-tight">
-                  Suncoast Sandbox
+                <h1 className={`${lang === 'bn' ? 'font-title text-4xl sm:text-5xl' : 'font-display text-2xl sm:text-3xl font-bold tracking-tight'} text-amber-400 leading-tight`}>
+                  {t('Bangla Gangster')}
                 </h1>
                 <div className="mt-0.5 text-xs font-semibold text-amber-400">
-                  Operation: Suncoast Takedown · 12-Mission Storyline
+                  {t('Operation: Kolkata Takedown · 12-Mission Storyline')}
                 </div>
               </div>
+              <div className="flex items-center gap-2 shrink-0">
+              {langButton('px-2.5 py-1.5 rounded-md border border-white/12 bg-zinc-900 text-xs font-medium text-zinc-200 hover:text-white cursor-pointer')}
               <button
                 type="button"
                 onClick={onToggleTouch}
@@ -1108,27 +1117,28 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                 }`}
               >
                 <Gamepad2 className="w-3.5 h-3.5" />
-                {touchEnabled ? 'Touch On' : 'Touch Off'}
+                {touchEnabled ? t('Touch On') : t('Touch Off')}
               </button>
+              </div>
             </div>
 
             <p className="mt-3 text-xs sm:text-sm leading-relaxed text-zinc-300">
-              Take down the Syndicate across 12 sequential missions—from downtown stealth, docks sabotage, and VIP escort to multi-vehicle races, airfield heists, rooftop blackouts, and the final skyscraper showdown.
+              {t('Take down the Syndicate across 12 sequential missions—from downtown stealth, docks sabotage, and VIP escort to multi-vehicle races, airfield heists, rooftop blackouts, and the final skyscraper showdown.')}
             </p>
 
             {touchEnabled ? (
               <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-[11px] sm:text-xs text-zinc-300 border-t border-white/10 pt-3">
-                <div><span className="font-semibold text-amber-400">Left Stick</span> — Walk, Run &amp; Steer</div>
-                <div><span className="font-semibold text-amber-400">Right Drag</span> — Look &amp; Aim</div>
-                <div><span className="font-semibold text-amber-400">Aim / Crouch / Lie</span> — Optics &amp; Cover</div>
-                <div><span className="font-semibold text-amber-400">Board / Weapon</span> — Vehicles &amp; Loadout</div>
+                <div><span className="font-semibold text-amber-400">{t('Left Stick')}</span> {t('— Walk, Run & Steer')}</div>
+                <div><span className="font-semibold text-amber-400">{t('Right Drag')}</span> {t('— Look & Aim')}</div>
+                <div><span className="font-semibold text-amber-400">{t('Aim / Crouch / Lie')}</span> {t('— Optics & Cover')}</div>
+                <div><span className="font-semibold text-amber-400">{t('Board / Weapon')}</span> {t('— Vehicles & Loadout')}</div>
               </div>
             ) : (
               <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-[11px] sm:text-xs text-zinc-300 border-t border-white/10 pt-3">
-                <div><span className="font-mono-num text-amber-400">WASD + C / Z</span> — Move, Crouch &amp; Prone</div>
-                <div><span className="font-mono-num text-amber-400">1–5 / Right-Click</span> — Guns &amp; Optical Zoom</div>
-                <div><span className="font-mono-num text-amber-400">E / Vehicles</span> — Bikes, Cars &amp; Aircraft</div>
-                <div><span className="font-mono-num text-amber-400">Beacons</span> — 12 Story Missions</div>
+                <div><span className="font-mono-num text-amber-400">WASD + C / Z</span> {t('— Move, Crouch & Prone')}</div>
+                <div><span className="font-mono-num text-amber-400">1–5 / Right-Click</span> {t('— Guns & Optical Zoom')}</div>
+                <div><span className="font-mono-num text-amber-400">E / Vehicles</span> {t('— Bikes, Cars & Aircraft')}</div>
+                <div><span className="font-mono-num text-amber-400">{t('Beacons')}</span> {t('— 12 Story Missions')}</div>
               </div>
             )}
 
@@ -1136,7 +1146,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3">
               <span className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-300">
                 <SlidersHorizontal className="w-3.5 h-3.5 text-amber-400" />
-                Graphics:
+                {t('Graphics:')}
               </span>
               <div className="inline-flex items-center gap-1 bg-zinc-900 p-1 rounded-lg border border-white/10">
                 {GRAPHICS_TIERS.map((tier) => {
@@ -1152,7 +1162,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                           : 'text-zinc-300 hover:text-white hover:bg-zinc-800'
                       }`}
                     >
-                      {tier.label}
+                      {t(tier.label)}
                     </button>
                   );
                 })}
@@ -1165,7 +1175,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                 htmlFor="mission-select-dropdown"
                 className="block text-[11px] font-medium text-zinc-400 mb-1.5"
               >
-                Mission Select (replay any stage)
+                {t('Mission Select (replay any stage)')}
               </label>
               <select
                 id="mission-select-dropdown"
@@ -1175,7 +1185,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
               >
                 {MAIN_MISSIONS.map((m) => (
                   <option key={m.index} value={m.index} className="bg-zinc-950 text-zinc-100">
-                    Mission {m.index}: {m.title}
+                    {t('Mission {i}: {title}', { i: m.index, title: t(m.title) })}
                   </option>
                 ))}
               </select>
@@ -1188,8 +1198,8 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                 className="flex-1 min-h-[44px] px-6 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold text-sm transition-colors cursor-pointer whitespace-nowrap"
               >
                 {selectedStartMission === 1
-                  ? 'Start Story Campaign'
-                  : `Play Mission ${selectedStartMission}: ${MAIN_MISSIONS[selectedStartMission - 1].title}`}
+                  ? t('Start Story Campaign')
+                  : t('Play Mission {i}: {title}', { i: selectedStartMission, title: t(MAIN_MISSIONS[selectedStartMission - 1].title) })}
               </button>
               {isTouchDevice && isPortrait && (
                 <button
@@ -1198,7 +1208,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                   className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-zinc-900 border border-white/15 text-zinc-200 hover:text-white text-xs font-medium cursor-pointer whitespace-nowrap"
                 >
                   <Smartphone className="w-4 h-4 rotate-90 text-amber-400" />
-                  Landscape
+                  {t('Landscape')}
                 </button>
               )}
             </div>
@@ -1213,11 +1223,11 @@ export const GameHUD: React.FC<GameHUDProps> = ({
             <div className="flex items-center justify-between gap-2">
               <h2 className="font-display text-2xl font-bold text-white">Paused</h2>
               <span className="font-mono-num text-[11px] font-semibold text-amber-400">
-                Mission {hud.mission.missionIndex}/{hud.mission.totalMissions}
+                {t('Mission {i}/{n}', { i: hud.mission.missionIndex, n: hud.mission.totalMissions })}
               </span>
             </div>
             <p className="mt-1 text-xs text-zinc-400">
-              {hud.mission.title} — {hud.mission.objective}
+              {t(hud.mission.title)} — {hud.mission.objective}
             </p>
 
             {/* Graphics Quality Toggle */}
@@ -1225,7 +1235,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
               <div className="flex items-center justify-between text-xs font-medium text-zinc-300 mb-2">
                 <span className="inline-flex items-center gap-1.5">
                   <SlidersHorizontal className="w-3.5 h-3.5 text-amber-400" />
-                  Graphics
+                  {t('Graphics')}
                 </span>
                 <span className="text-[11px] text-zinc-400 capitalize">{hud.graphicsQuality}</span>
               </div>
@@ -1243,17 +1253,17 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                           : 'text-zinc-300 hover:text-white hover:bg-zinc-800'
                       }`}
                     >
-                      {tier.label}
+                      {t(tier.label)}
                     </button>
                   );
                 })}
               </div>
               <p className="mt-1.5 text-[11px] text-zinc-400">
                 {hud.graphicsQuality === 'low'
-                  ? 'Max FPS: 1x pixel ratio, fast contact shadows, bloom off.'
+                  ? t('Max FPS: 1x pixel ratio, fast contact shadows, bloom off.')
                   : hud.graphicsQuality === 'medium'
-                    ? 'Balanced (mobile default): soft 1024px shadows, subtle bloom, capped pixel ratio.'
-                    : 'Full fidelity: crisp 2048px shadows, subtle bloom, rich reflections & sparks.'}
+                    ? t('Balanced (mobile default): soft 1024px shadows, subtle bloom, capped pixel ratio.')
+                    : t('Full fidelity: crisp 2048px shadows, subtle bloom, rich reflections & sparks.')}
               </p>
             </div>
 
@@ -1265,7 +1275,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                 className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-zinc-900 border border-white/10 text-xs font-medium text-zinc-200 hover:bg-zinc-800 cursor-pointer"
               >
                 {hud.muted ? <VolumeX className="w-3.5 h-3.5 text-red-400" /> : <Volume2 className="w-3.5 h-3.5 text-amber-400" />}
-                {hud.muted ? 'Audio Muted' : 'Audio On'}
+                {hud.muted ? t('Audio Muted') : t('Audio On')}
               </button>
               <button
                 type="button"
@@ -1273,8 +1283,9 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                 className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-zinc-900 border border-white/10 text-xs font-medium text-zinc-200 hover:bg-zinc-800 cursor-pointer"
               >
                 <Gamepad2 className="w-3.5 h-3.5 text-amber-400" />
-                {touchEnabled ? 'Touch On' : 'Touch Off'}
+                {touchEnabled ? t('Touch On') : t('Touch Off')}
               </button>
+              {langButton('flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-zinc-900 border border-white/10 text-xs font-medium text-zinc-200 hover:bg-zinc-800 cursor-pointer')}
             </div>
 
             <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -1284,7 +1295,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                 className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold text-sm transition-colors cursor-pointer"
               >
                 <Play className="w-4 h-4 fill-current" />
-                Resume
+                {t('Resume')}
               </button>
               <button
                 type="button"
@@ -1292,7 +1303,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                 className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-lg bg-zinc-900 border border-white/15 text-zinc-200 hover:text-white hover:bg-zinc-800 text-xs font-medium cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                Retry Stage
+                {t('Retry Stage')}
               </button>
               <button
                 type="button"
@@ -1302,7 +1313,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                 }}
                 className="w-full min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-900/70 border border-white/10 text-zinc-400 hover:text-white hover:bg-zinc-800 text-xs font-medium cursor-pointer"
               >
-                Restart Campaign from Mission 1
+                {t('Restart Campaign from Mission 1')}
               </button>
             </div>
           </div>
@@ -1317,10 +1328,10 @@ export const GameHUD: React.FC<GameHUDProps> = ({
               <CheckCircle2 className="w-6 h-6" />
             </div>
             <div className="mt-2.5 text-[11px] font-mono-num uppercase tracking-wider text-amber-400">
-              {hud.mission.campaignTitle} · Mission {hud.mission.missionIndex}/{hud.mission.totalMissions}
+              {hud.mission.campaignTitle} · {t('Mission {i}/{n}', { i: hud.mission.missionIndex, n: hud.mission.totalMissions })}
             </div>
             <h2 className="mt-1 font-display text-2xl font-bold text-white">
-              Mission Complete: {hud.mission.title}
+              {t('Mission Complete: {title}', { title: t(hud.mission.title) })}
             </h2>
             <p className="mt-2 text-sm text-zinc-300 leading-relaxed">
               {hud.mission.stageCompleteSummary}
@@ -1337,7 +1348,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                 onClick={onAdvanceMission}
                 className="min-h-[44px] px-6 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold text-sm transition-colors cursor-pointer"
               >
-                Next Mission{hud.mission.nextMissionTitle ? `: ${hud.mission.nextMissionTitle}` : ''}
+                {t('Next Mission')}{hud.mission.nextMissionTitle ? `: ${t(hud.mission.nextMissionTitle)}` : ''}
               </button>
               <button
                 type="button"
@@ -1345,7 +1356,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                 className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-zinc-900 border border-white/15 text-zinc-200 hover:text-white text-xs font-medium cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                Replay
+                {t('Replay')}
               </button>
             </div>
           </div>
@@ -1360,10 +1371,10 @@ export const GameHUD: React.FC<GameHUDProps> = ({
               <AlertTriangle className="w-6 h-6" />
             </div>
             <div className="mt-2.5 text-[11px] font-mono-num uppercase tracking-wider text-red-400">
-              Mission {hud.mission.missionIndex} Failed
+              {t('Mission {i} Failed', { i: hud.mission.missionIndex })}
             </div>
             <h2 className="mt-1 font-display text-2xl font-bold text-white">
-              {hud.mission.title}
+              {t(hud.mission.title)}
             </h2>
             <p className="mt-2 text-sm text-zinc-300 leading-relaxed">
               {hud.mission.failReason}
@@ -1375,14 +1386,14 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                 className="min-h-[44px] inline-flex items-center gap-1.5 px-6 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold text-sm transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-4 h-4" />
-                Retry Mission
+                {t('Retry Mission')}
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Grand Finale Victory Screen ('You Saved Suncoast City!') */}
+      {/* Grand Finale Victory Screen (t('You Saved Kolkata!')) */}
       {hud.started && hud.mission.status === 'victory' && (
         <div className="pointer-events-auto fixed inset-0 z-40 flex items-center justify-center bg-zinc-950/75 p-4">
           <div className="max-w-md w-full bg-zinc-950/96 border border-amber-400/60 rounded-xl p-6 sm:p-7 text-center shadow-2xl">
@@ -1393,10 +1404,10 @@ export const GameHUD: React.FC<GameHUDProps> = ({
               {hud.mission.campaignTitle} — Complete
             </div>
             <h2 className="mt-1 font-display text-3xl font-bold text-white">
-              You Saved Suncoast City!
+              {t('You Saved Kolkata!')}
             </h2>
             <p className="mt-2.5 text-sm text-zinc-300 leading-relaxed">
-              You dismantled every Syndicate operation from downtown alleys and docks to the darkened skyline helipad and defeated the Syndicate Crime Lord. All 12 missions cleared!
+              {t('You dismantled every Syndicate operation from downtown alleys and docks to the darkened skyline helipad and defeated the Syndicate Crime Lord. All 12 missions cleared!')}
             </p>
             <div className="mt-4 grid grid-cols-2 gap-2.5 text-xs bg-zinc-900/90 border border-white/10 rounded-lg p-3">
               <div>
@@ -1416,7 +1427,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
               className="mt-5 min-h-[46px] inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold text-sm transition-colors cursor-pointer"
             >
               <RotateCcw className="w-4 h-4" />
-              Replay Story
+              {t('Replay Story')}
             </button>
           </div>
         </div>
@@ -1428,7 +1439,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
           <div className="max-w-sm w-full bg-zinc-950/95 border border-red-500/35 rounded-xl p-5 sm:p-6 text-center">
             <h2 className="font-display text-2xl font-bold text-white">Knocked Out</h2>
             <p className="mt-2 text-sm text-zinc-300">
-              You took down <span className="font-mono-num text-white font-semibold">{hud.takedowns}</span> opponents across Suncoast.
+              You took down <span className="font-mono-num text-white font-semibold">{hud.takedowns}</span> opponents across Kolkata.
             </p>
             <button
               type="button"
@@ -1436,7 +1447,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
               className="mt-5 min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold text-sm transition-colors cursor-pointer"
             >
               <RotateCcw className="w-4 h-4" />
-              Respawn
+              {t('Respawn')}
             </button>
           </div>
         </div>

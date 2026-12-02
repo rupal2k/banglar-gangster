@@ -1,0 +1,155 @@
+import * as THREE from 'three';
+
+// Kolkata street dressing: Bangla shop signs, electric poles with sagging wires, festival bunting.
+
+const SHOPS = [
+  'মিষ্টি ভাণ্ডার', 'চা-বিস্কুট', 'পান-বিড়ি', 'ফোন রিচার্জ', 'দর্জি', 'ভাতের হোটেল',
+  'ওষুধ', 'ফটো স্টুডিও', 'কাপড়ের দোকান', 'রোল-চাউমিন', 'হার্ডওয়্যার', 'সোনার দোকান',
+];
+const SIGN_COLORS = ['#b8322a', '#1f6f8b', '#d79a00', '#2e7d32', '#7d3b8f', '#c9541a', '#0e5c4a'];
+const BN_FONT = '"Hind Siliguri", "Noto Sans Bengali", "Nirmala UI", sans-serif';
+
+/** Row of four shops (sign board over a rolling shutter), tiled along a podium. */
+export function makeShopfrontTexture(seed: number): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 1024;
+  c.height = 160;
+  const g = c.getContext('2d')!;
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+
+  const draw = () => {
+    g.fillStyle = '#3a332b';
+    g.fillRect(0, 0, 1024, 160);
+    for (let i = 0; i < 4; i++) {
+      const x = i * 256;
+      const k = seed * 4 + i;
+      // sign board
+      g.fillStyle = SIGN_COLORS[k % SIGN_COLORS.length];
+      g.fillRect(x + 6, 6, 244, 50);
+      g.fillStyle = 'rgba(255,255,255,0.85)';
+      g.fillRect(x + 6, 52, 244, 4);
+      g.fillStyle = '#fff8e6';
+      g.font = `700 30px ${BN_FONT}`;
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText(SHOPS[k % SHOPS.length], x + 128, 32, 230);
+      // shutter: open (warm lit interior) or closed corrugated steel
+      if ((k * 7) % 3 === 0) {
+        g.fillStyle = '#8a8a86';
+        g.fillRect(x + 10, 62, 236, 98);
+        g.fillStyle = 'rgba(0,0,0,0.22)';
+        for (let y = 66; y < 160; y += 6) g.fillRect(x + 10, y, 236, 2);
+      } else {
+        const lit = g.createLinearGradient(0, 62, 0, 160);
+        lit.addColorStop(0, '#f0c070');
+        lit.addColorStop(1, '#6b4a2a');
+        g.fillStyle = lit;
+        g.fillRect(x + 10, 62, 236, 98);
+        g.fillStyle = 'rgba(40,24,10,0.55)'; // shelves
+        for (let y = 84; y < 160; y += 22) g.fillRect(x + 18, y, 220, 4);
+      }
+    }
+    tex.needsUpdate = true;
+  };
+  draw();
+  // Redraw once the Bangla web font has arrived (the first draw may use a system fallback).
+  document.fonts?.load(`700 30px "Hind Siliguri"`).then(draw).catch(() => {});
+  return tex;
+}
+
+/** Electric poles on both kerbs, sagging wire bundles between them and across roads, bunting over some crossings. */
+export function addStreetWires(scene: THREE.Scene, nsRoadXs: number[], ewRoadZs: number[], ground: (x: number, z: number) => number): void {
+  const poles: THREE.Vector3[] = [];
+  const segs: number[] = [];
+  const POLE_H = 8;
+  const sag = (a: THREE.Vector3, b: THREE.Vector3, h: number, depth: number) => {
+    const N = 8;
+    for (let i = 0; i < N; i++) {
+      const p = (t: number) => {
+        const y = a.y + (b.y - a.y) * t + h - depth * 4 * t * (1 - t);
+        return [a.x + (b.x - a.x) * t, y, a.z + (b.z - a.z) * t];
+      };
+      segs.push(...p(i / N), ...p((i + 1) / N));
+    }
+  };
+  const nearCrossing = (v: number, list: number[]) => list.some((r) => Math.abs(v - r) < 8);
+  const kerb = 7.4;
+  const bunting: [THREE.Vector3, THREE.Vector3][] = [];
+
+  const run = (roadPos: number, along: 'z' | 'x', cross: number[]) => {
+    const pts: THREE.Vector3[][] = [[], []];
+    for (let s = -88; s <= 88; s += 16) {
+      if (nearCrossing(s, cross)) continue;
+      [-1, 1].forEach((side, si) => {
+        const x = along === 'z' ? roadPos + side * kerb : s;
+        const z = along === 'z' ? s : roadPos + side * kerb;
+        const v = new THREE.Vector3(x, ground(x, z), z);
+        poles.push(v);
+        pts[si].push(v);
+      });
+    }
+    pts.forEach((line) => {
+      for (let i = 0; i + 1 < line.length; i++) {
+        if (line[i].distanceTo(line[i + 1]) > 20) continue; // gap at a crossing
+        sag(line[i], line[i + 1], POLE_H - 0.6, 0.9);
+        sag(line[i], line[i + 1], POLE_H - 1.1, 1.3);
+        sag(line[i], line[i + 1], POLE_H - 1.5, 0.7);
+      }
+    });
+    // wires and bunting across the road at every other pole pair
+    for (let i = 0; i < Math.min(pts[0].length, pts[1].length); i += 2) {
+      sag(pts[0][i], pts[1][i], POLE_H - 0.8, 1.1);
+      if (i % 4 === 0) bunting.push([pts[0][i], pts[1][i]]);
+    }
+  };
+  nsRoadXs.forEach((x) => run(x, 'z', ewRoadZs));
+  ewRoadZs.forEach((z) => run(z, 'x', nsRoadXs));
+
+  const poleMesh = new THREE.InstancedMesh(
+    new THREE.CylinderGeometry(0.11, 0.16, POLE_H, 6),
+    new THREE.MeshStandardMaterial({ color: 0x8d8a83, roughness: 0.9 }),
+    poles.length
+  );
+  const m = new THREE.Matrix4();
+  poles.forEach((p, i) => poleMesh.setMatrixAt(i, m.makeTranslation(p.x, p.y + POLE_H / 2, p.z)));
+  scene.add(poleMesh);
+
+  const wireGeo = new THREE.BufferGeometry();
+  wireGeo.setAttribute('position', new THREE.Float32BufferAttribute(segs, 3));
+  scene.add(new THREE.LineSegments(wireGeo, new THREE.LineBasicMaterial({ color: 0x161412 })));
+
+  // Bunting: small paper triangles hanging from a string across the road
+  const FLAGS = 18;
+  const tri = new THREE.BufferGeometry();
+  tri.setAttribute('position', new THREE.Float32BufferAttribute([-0.28, 0, 0, 0.28, 0, 0, 0, -0.5, 0], 3));
+  tri.computeVertexNormals();
+  const flags = new THREE.InstancedMesh(
+    tri,
+    new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.8 }),
+    bunting.length * FLAGS
+  );
+  const palette = [0xe63946, 0xffb703, 0x2a9d8f, 0xf4a261, 0x8338ec, 0x06d6a0, 0xff006e].map((h) => new THREE.Color(h));
+  const q = new THREE.Quaternion();
+  const up = new THREE.Vector3(0, 1, 0);
+  let n = 0;
+  bunting.forEach(([a, b]) => {
+    const yaw = Math.atan2(b.x - a.x, b.z - a.z) + Math.PI / 2;
+    q.setFromAxisAngle(up, yaw);
+    for (let i = 0; i < FLAGS; i++) {
+      const t = (i + 0.5) / FLAGS;
+      const pos = new THREE.Vector3(
+        a.x + (b.x - a.x) * t,
+        a.y + (b.y - a.y) * t + POLE_H - 2.0 - 1.4 * 4 * t * (1 - t),
+        a.z + (b.z - a.z) * t
+      );
+      flags.setMatrixAt(n, new THREE.Matrix4().compose(pos, q, new THREE.Vector3(1, 1, 1)));
+      flags.setColorAt(n, palette[n % palette.length]);
+      n++;
+    }
+    sag(a, b, POLE_H - 2.0, 1.4); // the string itself
+  });
+  wireGeo.setAttribute('position', new THREE.Float32BufferAttribute(segs, 3));
+  scene.add(flags);
+}

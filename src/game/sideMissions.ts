@@ -52,7 +52,7 @@ export const SIDE_MISSIONS: SideMissionMeta[] = [
     title: 'Rooftop Sniping Drop',
     tag: '300m Snipe',
     shortDesc: 'Land a helicopter on the tallest skyscraper, snipe a boss 300m away with 4.0x optic, and return to airfield.',
-    completeSummary: '300-meter rooftop assassination complete and helicopter safely returned to Suncoast Airfield!',
+    completeSummary: '300-meter rooftop assassination complete and helicopter safely returned to Dum Dum Airfield!',
   },
 ];
 
