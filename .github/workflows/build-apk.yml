@@ -32,6 +32,7 @@ jobs:
           echo "{\"appId\":\"com.rupal2k.banglargangster\",\"appName\":\"Banglar Gangster\",\"webDir\":\"dist\"}" > capacitor.config.json
           npx cap add android
           npx cap sync android
+          cp android-overrides/MainActivity.java android/app/src/main/java/com/rupal2k/banglargangster/MainActivity.java
 
       - name: Harden Gradle & Lock Landscape Orientation
         run: |

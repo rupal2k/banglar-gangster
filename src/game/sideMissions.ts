@@ -414,9 +414,10 @@ export class SideMissionController {
 
     if (opts.withCone && opts.stealthVisionRange && opts.stealthVisionHalfAngle) {
       const half = opts.stealthVisionHalfAngle;
-      // Flat floor sector pointing along +Z (matches humanoid forward = (sin(yaw), cos(yaw)))
-      const coneGeo = new THREE.CircleGeometry(opts.stealthVisionRange, 18, Math.PI / 2 - half, half * 2);
-      coneGeo.rotateX(-Math.PI / 2);
+      // Flat floor sector pointing along +Z (humanoid forward = (sin(yaw), cos(yaw))).
+      // rotateX(+90°) maps the sector's +Y centre line to +Z; -90° drew the cone behind the guard.
+      const coneGeo = new THREE.CircleGeometry(opts.stealthVisionRange, 24, Math.PI / 2 - half, half * 2);
+      coneGeo.rotateX(Math.PI / 2);
       const coneMat = new THREE.MeshBasicMaterial({
         color: 0xef4444,
         transparent: true,
@@ -957,6 +958,8 @@ export class SideMissionController {
       if (entry.coneMesh) {
         entry.coneMesh.position.set(npc.position.x, npc.position.y + 0.09, npc.position.z);
         entry.coneMesh.rotation.y = npc.yaw;
+        // Draw the reach the guard really has against the current stance
+        entry.coneMesh.scale.set(stanceRangeMult, 1, stanceRangeMult);
       }
 
       // Check player inside detection cone (blocked cleanly by crates when crouched/prone!)

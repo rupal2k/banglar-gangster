@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { CoverNode, NpcEntity, NpcRole, VehicleEntity, WEAPONS, WeaponId } from './types';
 import { WorldData } from './world';
-import { buildHumanoid } from './models';
+import { buildHumanoid, poseLegs } from './models';
 
 const _toPlayer = new THREE.Vector3();
 const _eyeA = new THREE.Vector3();
@@ -637,9 +637,9 @@ export function updateNpcs(
     npc.crouchAmount = THREE.MathUtils.damp(npc.crouchAmount, targetCrouch, 9, dt);
 
     const stride = Math.min(1, actualSpeed / 4.5) * 0.72;
-    npc.rig.leftLeg.rotation.x = Math.sin(npc.walkPhase) * stride;
-    npc.rig.rightLeg.rotation.x = -Math.sin(npc.walkPhase) * stride;
-    npc.rig.body.position.y = -npc.crouchAmount * 0.36 + Math.abs(Math.cos(npc.walkPhase)) * stride * 0.06;
+    const drop = npc.crouchAmount * 0.36;
+    poseLegs(npc.rig, drop, Math.sin(npc.walkPhase) * stride, -Math.sin(npc.walkPhase) * stride);
+    npc.rig.body.position.y = -drop + Math.abs(Math.cos(npc.walkPhase)) * stride * 0.06;
 
     if (aimStance) {
       npc.rig.rightArm.rotation.x = -Math.PI * 0.48;

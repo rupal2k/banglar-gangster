@@ -27,7 +27,7 @@ import {
 import { GraphicsQuality, HudSnapshot, VehicleType, WEAPONS, WeaponId } from '../game/types';
 import { MAIN_MISSIONS } from '../game/missions';
 import { MobileControls } from './MobileControls';
-import { setLang, t, useLang } from '../i18n';
+import { num, setLang, t, useLang } from '../i18n';
 
 interface GameHUDProps {
   hud: HudSnapshot;
@@ -456,7 +456,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
             </svg>
           )}
 
-          <div className="fixed bottom-32 left-1/2 -translate-x-1/2 font-mono-num text-[11px] tracking-wider text-sky-300 bg-zinc-950/85 border border-white/15 px-2.5 py-0.5 rounded">
+          <div className="fixed bottom-32 left-1/2 -translate-x-1/2 font-mono-num text-xs tracking-wider text-sky-300 bg-zinc-950/85 border border-white/15 px-2.5 py-0.5 rounded">
             {hud.adsWeapon === 'sniper'
               ? '4.0x OPTIC'
               : hud.adsWeapon === 'smg'
@@ -471,7 +471,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
       {/* Top-Left Minimal Player Vitals & Weapon Readout */}
       {hud.started && (
         <div
-          className="fixed z-30 flex flex-col gap-1.5 bg-zinc-950/82 border border-white/10 rounded-lg px-3 py-2 sm:px-4 sm:py-3 min-w-[172px] sm:min-w-[232px]"
+          className="fixed z-30 flex flex-col gap-1.5 bg-zinc-950/82 border border-white/10 rounded-lg px-3 py-2 sm:px-4 sm:py-3 min-w-[172px] sm:min-w-[232px] short:min-w-[172px] short:px-3 short:py-2"
           style={{
             top: 'max(10px, env(safe-area-inset-top))',
             left: 'max(10px, env(safe-area-inset-left))',
@@ -481,15 +481,15 @@ export const GameHUD: React.FC<GameHUDProps> = ({
             <span className="font-display text-xs sm:text-sm font-semibold tracking-wide text-zinc-100 whitespace-nowrap">
               {t('Kolkata')}
             </span>
-            <span className="font-mono-num text-[11px] sm:text-xs text-zinc-400">
-              KO {hud.takedowns}
+            <span className="font-mono-num text-xs sm:text-xs text-zinc-400">
+              KO {num(hud.takedowns)}
             </span>
           </div>
 
           <div className="flex flex-col gap-1">
-            <div className="flex items-center justify-between text-[11px] sm:text-xs text-zinc-300">
+            <div className="flex items-center justify-between text-xs sm:text-xs text-zinc-300">
               <span>{t('Health')}</span>
-              <span className="font-mono-num font-semibold text-zinc-100">{hud.hp}</span>
+              <span className="font-mono-num font-semibold text-zinc-100">{num(hud.hp)}</span>
             </div>
             <div className="h-1.5 sm:h-2 w-full rounded-sm bg-zinc-800 overflow-hidden">
               <div
@@ -511,7 +511,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
             )}
           </div>
 
-          <div className="pt-1 border-t border-white/10 flex flex-col gap-1.5 text-[11px] sm:text-xs">
+          <div className="pt-1 border-t border-white/10 flex flex-col gap-1.5 text-xs sm:text-xs">
             {hud.activeVehicle ? (
               <>
                 <div className="flex items-center justify-between gap-2">
@@ -526,7 +526,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                   </span>
                 </div>
                 <div className="flex flex-col gap-0.5">
-                  <div className="flex items-center justify-between text-[10px] text-zinc-400">
+                  <div className="flex items-center justify-between text-xs text-zinc-400">
                     <span>{hud.activeVehicle.destroyed ? t('Wrecked') : t('Hull')}</span>
                     <span className="font-mono-num text-zinc-200">
                       {hud.activeVehicle.hp}/{hud.activeVehicle.maxHp}
@@ -553,7 +553,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                 <span className="font-medium text-zinc-200">
                   {t(spec.name)}
                   {hud.stance !== 'stand' && (
-                    <span className="ml-1.5 text-[10px] font-semibold text-emerald-400">
+                    <span className="ml-1.5 text-xs font-semibold text-emerald-400">
                       {hud.stance === 'prone' ? t('Prone') : t('Crouch')}
                     </span>
                   )}
@@ -563,14 +563,14 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                     ? t('Melee')
                     : hud.reloading
                       ? `${Math.round(hud.reloadProgress * 100)}%`
-                      : `${hud.ammo}/${hud.magSize}`}
+                      : num(`${hud.ammo}/${hud.magSize}`)}
                 </span>
               </div>
             )}
           </div>
 
           {(hud.wantedLevel > 0 || hud.hostilesCount > 0) && (
-            <div className="flex items-center justify-between text-[11px] sm:text-xs text-red-400 pt-1 border-t border-white/10">
+            <div className="flex items-center justify-between text-xs sm:text-xs text-red-400 pt-1 border-t border-white/10">
               <span className="flex items-center gap-1 font-medium whitespace-nowrap">
                 <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
                 Alert {Math.max(1, hud.wantedLevel)}
@@ -586,12 +586,12 @@ export const GameHUD: React.FC<GameHUDProps> = ({
       {/* Top-Center Mission Tracker Banner ('Operation: Kolkata Takedown') + Touch Toolbar */}
       {hud.started && (
         <div
-          className="pointer-events-auto fixed left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-1.5 max-w-[calc(100vw-240px)] sm:max-w-[440px]"
+          className="pointer-events-auto fixed left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-1.5 max-w-[calc(100vw-240px)] sm:max-w-[440px] short:max-w-[calc(100vw-470px)]"
           style={{ top: 'max(10px, env(safe-area-inset-top))' }}
         >
           {/* Active Mission Tracker Card */}
           <div className="w-full bg-zinc-950/88 rounded-lg px-3 py-1.5 sm:px-3.5 sm:py-2 border border-amber-400/40">
-            <div className="flex items-center justify-between gap-2 text-[10px] sm:text-[11px]">
+            <div className="flex items-center justify-between gap-2 text-xs sm:text-xs">
               <span className="flex items-center gap-1.5 font-display font-semibold truncate text-amber-400">
                 <Flag className="w-3 h-3 shrink-0" />
                 {t('Mission {i}/{n}', { i: hud.mission.missionIndex, n: hud.mission.totalMissions })}: {t(hud.mission.title)}
@@ -603,20 +603,20 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                       hud.mission.timerSec <= 10 ? 'text-red-400' : 'text-amber-300'
                     }`}
                   >
-                    {hud.mission.timerSec}s
+                    {num(hud.mission.timerSec)}s
                   </span>
                 )}
-                <span className="text-zinc-200 font-semibold">{hud.mission.progressText}</span>
+                <span className="text-zinc-200 font-semibold">{t(hud.mission.progressText)}</span>
                 {hud.mission.distanceM !== null && (
-                  <span className="text-sky-400">{hud.mission.distanceM}m</span>
+                  <span className="text-sky-400">{num(hud.mission.distanceM)}m</span>
                 )}
               </div>
             </div>
-            <p className="mt-0.5 text-[11px] sm:text-xs text-zinc-200 leading-snug line-clamp-2">
-              {hud.mission.objective}
+            <p className="mt-0.5 text-xs sm:text-xs text-zinc-200 leading-snug line-clamp-2">
+              {t(hud.mission.objective)}
             </p>
             {hud.mission.vipHpPct !== undefined && hud.mission.vipHpPct !== null && (
-              <div className="mt-1.5 flex items-center gap-2 text-[10px] text-emerald-300">
+              <div className="mt-1.5 flex items-center gap-2 text-xs text-emerald-300">
                 <span className="font-semibold whitespace-nowrap">VIP Health</span>
                 <div className="flex-1 h-1.5 rounded-sm bg-zinc-800 overflow-hidden">
                   <div
@@ -633,7 +633,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
             {hud.mission.stealthAlertPct !== undefined &&
               hud.mission.stealthAlertPct !== null &&
               hud.mission.stealthAlertPct > 0 && (
-                <div className="mt-1.5 flex items-center gap-2 text-[10px] text-amber-300">
+                <div className="mt-1.5 flex items-center gap-2 text-xs text-amber-300">
                   <span className="font-semibold whitespace-nowrap">Detection</span>
                   <div className="flex-1 h-1.5 rounded-sm bg-zinc-800 overflow-hidden">
                     <div
@@ -655,14 +655,14 @@ export const GameHUD: React.FC<GameHUDProps> = ({
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen((v) => !v)}
-                className="px-2.5 py-1 rounded-md text-xs font-medium text-zinc-100 bg-zinc-900 hover:bg-zinc-800 whitespace-nowrap cursor-pointer"
+                className="px-3 min-h-11 inline-flex items-center rounded-md text-xs font-medium text-zinc-100 bg-zinc-900 hover:bg-zinc-800 whitespace-nowrap cursor-pointer"
               >
                 {mobileMenuOpen ? t('Close Vehicles') : t('Vehicles')}
               </button>
               <button
                 type="button"
                 onClick={onToggleCamera}
-                className="p-1.5 rounded-md text-zinc-200 bg-zinc-900 hover:bg-zinc-800 cursor-pointer"
+                className="min-w-11 min-h-11 inline-flex items-center justify-center rounded-md text-zinc-200 bg-zinc-900 hover:bg-zinc-800 cursor-pointer"
                 title="Camera View"
                 aria-label="Toggle camera view"
               >
@@ -671,7 +671,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
               <button
                 type="button"
                 onClick={onToggleMute}
-                className="p-1.5 rounded-md text-zinc-200 bg-zinc-900 hover:bg-zinc-800 cursor-pointer"
+                className="min-w-11 min-h-11 inline-flex items-center justify-center rounded-md text-zinc-200 bg-zinc-900 hover:bg-zinc-800 cursor-pointer"
                 title="Audio"
                 aria-label="Toggle audio"
               >
@@ -680,7 +680,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
               <button
                 type="button"
                 onClick={onTogglePause}
-                className="p-1.5 rounded-md text-zinc-200 bg-zinc-900 hover:bg-zinc-800 cursor-pointer"
+                className="min-w-11 min-h-11 inline-flex items-center justify-center rounded-md text-zinc-200 bg-zinc-900 hover:bg-zinc-800 cursor-pointer"
                 title="Pause & Graphics Settings"
                 aria-label="Pause game"
               >
@@ -733,7 +733,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
 
           {/* Non-blocking Landscape Recommendation Bar when playing on portrait smartphone */}
           {touchEnabled && isTouchDevice && isPortrait && !dismissPortraitHint && (
-            <div className="flex items-center gap-2 bg-zinc-950/90 border border-amber-400/45 rounded-lg px-2.5 py-1.5 text-[11px] text-zinc-200">
+            <div className="flex items-center gap-2 bg-zinc-950/90 border border-amber-400/45 rounded-lg px-2.5 py-1.5 text-xs text-zinc-200">
               <Smartphone className="w-3.5 h-3.5 text-amber-400 rotate-90 shrink-0" />
               <span className="whitespace-nowrap">Rotate for landscape</span>
               <button
@@ -767,7 +767,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
         >
           <MiniRadar hud={hud} compact={isCompactHeight} />
           {!isCompactHeight && (
-            <div className="flex items-center gap-2 text-[11px] text-zinc-300 bg-zinc-950/75 px-2.5 py-1 rounded border border-white/10">
+            <div className="flex items-center gap-2 text-xs text-zinc-300 bg-zinc-950/75 px-2.5 py-1 rounded border border-white/10">
               <span className="text-amber-400">{t('Ground')}</span>
               <span aria-hidden="true">·</span>
               <span className="text-sky-400">{t('Air')}</span>
@@ -792,7 +792,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
               color: c.hostile ? '#fca5a5' : '#f4f4f5',
             }}
           >
-            {c.text}
+            {t(c.text)}
           </div>
         ))}
 
@@ -806,13 +806,13 @@ export const GameHUD: React.FC<GameHUDProps> = ({
             style={{ left: `${m.screenX}px`, top: `${m.screenY}px` }}
           >
             <div
-              className={`px-1.5 py-0.5 rounded text-[10px] font-mono-num font-semibold whitespace-nowrap border ${
+              className={`px-1.5 py-0.5 rounded text-xs font-mono-num font-semibold whitespace-nowrap border ${
                 m.isFriendly
                   ? 'bg-emerald-950/90 border-emerald-400/70 text-emerald-300'
                   : 'bg-red-950/90 border-red-400/75 text-red-200'
               }`}
             >
-              {m.label} · {m.distanceM}m
+              {t(m.label)} · {num(m.distanceM)}m
             </div>
             <div
               className={`w-2 h-2 rotate-45 border ${
@@ -879,7 +879,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
               aria-label="Aim and zoom"
             >
               <ZoomIn className="w-4 h-4" />
-              <span className="text-[11px] leading-none font-semibold whitespace-nowrap">
+              <span className="text-xs leading-none font-semibold whitespace-nowrap">
                 {hud.weapon === 'sniper'
                   ? hud.aiming
                     ? '4x On'
@@ -902,7 +902,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
             aria-label="Crouch"
           >
             <ChevronDown className="w-4 h-4" />
-            <span className="text-[11px] leading-none font-semibold whitespace-nowrap">
+            <span className="text-xs leading-none font-semibold whitespace-nowrap">
               {t('Crouch')}
             </span>
           </button>
@@ -918,7 +918,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
             aria-label="Lie down"
           >
             <ArrowDownToLine className="w-4 h-4" />
-            <span className="text-[11px] leading-none font-semibold whitespace-nowrap">
+            <span className="text-xs leading-none font-semibold whitespace-nowrap">
               {t('Lie Down')}
             </span>
           </button>
@@ -954,7 +954,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
           )}
           {hud.statusBanner && (
             <div className="bg-zinc-950/82 border border-white/10 text-zinc-200 px-3 py-1 rounded text-xs whitespace-nowrap max-w-[60vw] truncate">
-              {hud.statusBanner}
+              {t(hud.statusBanner)}
             </div>
           )}
         </div>
@@ -1080,7 +1080,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
               </div>
 
               {/* Compact Key Legend */}
-              <div className="w-full text-center text-[11px] text-zinc-400 pt-0.5">
+              <div className="w-full text-center text-xs text-zinc-400 pt-0.5">
                 {hud.activeVehicle?.type === 'plane'
                   ? t('W/S Throttle · Space Climb · C Dive · A/D Bank · Shift Boost · E Exit')
                   : hud.activeVehicle?.type === 'helicopter'
@@ -1097,7 +1097,8 @@ export const GameHUD: React.FC<GameHUDProps> = ({
       {/* Responsive Start Overlay — Single Unified 12-Mission Campaign ('Operation: Kolkata Takedown') */}
       {!hud.started && (
         <div className="pointer-events-auto fixed inset-0 z-40 flex items-center justify-center bg-zinc-950/50 p-3 sm:p-6">
-          <div className="w-full max-w-lg max-h-[92dvh] overflow-y-auto bg-zinc-950/94 border border-white/15 rounded-xl p-4 sm:p-6 text-left shadow-2xl">
+          <div className="w-full max-w-lg max-h-[92dvh] overflow-y-auto bg-zinc-950/94 border border-white/15 rounded-xl p-4 sm:p-6 text-left shadow-2xl short:max-w-3xl short:grid short:grid-cols-[1.2fr_1fr] short:gap-x-6 short:items-center short:p-4">
+            <div>
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h1 className={`${lang === 'bn' ? 'font-title text-4xl sm:text-5xl' : 'font-display text-2xl sm:text-3xl font-bold tracking-tight'} text-amber-400 leading-tight`}>
@@ -1129,14 +1130,14 @@ export const GameHUD: React.FC<GameHUDProps> = ({
             </p>
 
             {touchEnabled ? (
-              <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-[11px] sm:text-xs text-zinc-300 border-t border-white/10 pt-3">
+              <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs sm:text-xs text-zinc-300 border-t border-white/10 pt-3">
                 <div><span className="font-semibold text-amber-400">{t('Left Stick')}</span> {t('— Walk, Run & Steer')}</div>
                 <div><span className="font-semibold text-amber-400">{t('Right Drag')}</span> {t('— Look & Aim')}</div>
                 <div><span className="font-semibold text-amber-400">{t('Aim / Crouch / Lie')}</span> {t('— Optics & Cover')}</div>
                 <div><span className="font-semibold text-amber-400">{t('Board / Weapon')}</span> {t('— Vehicles & Loadout')}</div>
               </div>
             ) : (
-              <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-[11px] sm:text-xs text-zinc-300 border-t border-white/10 pt-3">
+              <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs sm:text-xs text-zinc-300 border-t border-white/10 pt-3">
                 <div><span className="font-mono-num text-amber-400">WASD + C / Z</span> {t('— Move, Crouch & Prone')}</div>
                 <div><span className="font-mono-num text-amber-400">1–5 / Right-Click</span> {t('— Guns & Optical Zoom')}</div>
                 <div><span className="font-mono-num text-amber-400">E / Vehicles</span> {t('— Bikes, Cars & Aircraft')}</div>
@@ -1144,8 +1145,10 @@ export const GameHUD: React.FC<GameHUDProps> = ({
               </div>
             )}
 
+            </div>
+            <div>
             {/* Graphics Quality Selector (Low / Medium / High) */}
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3 short:mt-0 short:border-t-0 short:pt-0">
               <span className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-300">
                 <SlidersHorizontal className="w-3.5 h-3.5 text-amber-400" />
                 {t('Graphics:')}
@@ -1158,7 +1161,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                       key={tier.id}
                       type="button"
                       onClick={() => onSetGraphicsQuality(tier.id)}
-                      className={`px-3 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                      className={`px-3 min-h-9 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                         active
                           ? 'bg-amber-500 text-zinc-950 font-semibold'
                           : 'text-zinc-300 hover:text-white hover:bg-zinc-800'
@@ -1175,7 +1178,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
             <div className="mt-3 border-t border-white/10 pt-3">
               <label
                 htmlFor="mission-select-dropdown"
-                className="block text-[11px] font-medium text-zinc-400 mb-1.5"
+                className="block text-xs font-medium text-zinc-400 mb-1.5"
               >
                 {t('Mission Select (replay any stage)')}
               </label>
@@ -1214,6 +1217,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                 </button>
               )}
             </div>
+            </div>
           </div>
         </div>
       )}
@@ -1221,15 +1225,16 @@ export const GameHUD: React.FC<GameHUDProps> = ({
       {/* Pause Menu Overlay (Options & Live Graphics Toggle) */}
       {hud.started && hud.paused && hud.alive && hud.mission.status === 'active' && (
         <div className="pointer-events-auto fixed inset-0 z-40 flex items-center justify-center bg-zinc-950/55 p-3 sm:p-4">
-          <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto bg-zinc-950/94 border border-white/15 rounded-xl p-5 shadow-2xl">
+          <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto bg-zinc-950/94 border border-white/15 rounded-xl p-5 shadow-2xl short:max-w-2xl short:grid short:grid-cols-2 short:gap-x-5 short:items-start short:p-4">
+            <div>
             <div className="flex items-center justify-between gap-2">
-              <h2 className="font-display text-2xl font-bold text-white">Paused</h2>
-              <span className="font-mono-num text-[11px] font-semibold text-amber-400">
+              <h2 className="font-display text-2xl font-bold text-white">{t('Paused')}</h2>
+              <span className="font-mono-num text-xs font-semibold text-amber-400">
                 {t('Mission {i}/{n}', { i: hud.mission.missionIndex, n: hud.mission.totalMissions })}
               </span>
             </div>
             <p className="mt-1 text-xs text-zinc-400">
-              {t(hud.mission.title)} — {hud.mission.objective}
+              {t(hud.mission.title)} — {t(hud.mission.objective)}
             </p>
 
             {/* Graphics Quality Toggle */}
@@ -1239,7 +1244,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                   <SlidersHorizontal className="w-3.5 h-3.5 text-amber-400" />
                   {t('Graphics')}
                 </span>
-                <span className="text-[11px] text-zinc-400 capitalize">{hud.graphicsQuality}</span>
+                <span className="text-xs text-zinc-400 capitalize">{t(GRAPHICS_TIERS.find((g) => g.id === hud.graphicsQuality)?.label ?? '')}</span>
               </div>
               <div className="grid grid-cols-3 gap-1 bg-zinc-900 p-1 rounded-lg border border-white/10">
                 {GRAPHICS_TIERS.map((tier) => {
@@ -1249,7 +1254,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                       key={tier.id}
                       type="button"
                       onClick={() => onSetGraphicsQuality(tier.id)}
-                      className={`py-2 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                      className={`min-h-10 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                         active
                           ? 'bg-amber-500 text-zinc-950 font-semibold'
                           : 'text-zinc-300 hover:text-white hover:bg-zinc-800'
@@ -1260,7 +1265,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                   );
                 })}
               </div>
-              <p className="mt-1.5 text-[11px] text-zinc-400">
+              <p className="mt-1.5 text-xs text-zinc-400">
                 {hud.graphicsQuality === 'low'
                   ? t('Max FPS: 1x pixel ratio, fast contact shadows, bloom off.')
                   : hud.graphicsQuality === 'medium'
@@ -1269,12 +1274,14 @@ export const GameHUD: React.FC<GameHUDProps> = ({
               </p>
             </div>
 
+            </div>
+            <div>
             {/* Quick Audio & Touch Toggles */}
-            <div className="mt-3 grid grid-cols-2 gap-2">
+            <div className="mt-3 grid grid-cols-3 gap-2 short:mt-0">
               <button
                 type="button"
                 onClick={onToggleMute}
-                className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-zinc-900 border border-white/10 text-xs font-medium text-zinc-200 hover:bg-zinc-800 cursor-pointer"
+                className="flex items-center justify-center gap-1.5 min-h-11 px-3 rounded-lg bg-zinc-900 border border-white/10 text-xs font-medium text-zinc-200 hover:bg-zinc-800 cursor-pointer"
               >
                 {hud.muted ? <VolumeX className="w-3.5 h-3.5 text-red-400" /> : <Volume2 className="w-3.5 h-3.5 text-amber-400" />}
                 {hud.muted ? t('Audio Muted') : t('Audio On')}
@@ -1282,12 +1289,12 @@ export const GameHUD: React.FC<GameHUDProps> = ({
               <button
                 type="button"
                 onClick={onToggleTouch}
-                className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-zinc-900 border border-white/10 text-xs font-medium text-zinc-200 hover:bg-zinc-800 cursor-pointer"
+                className="flex items-center justify-center gap-1.5 min-h-11 px-3 rounded-lg bg-zinc-900 border border-white/10 text-xs font-medium text-zinc-200 hover:bg-zinc-800 cursor-pointer"
               >
                 <Gamepad2 className="w-3.5 h-3.5 text-amber-400" />
                 {touchEnabled ? t('Touch On') : t('Touch Off')}
               </button>
-              {langButton('flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-zinc-900 border border-white/10 text-xs font-medium text-zinc-200 hover:bg-zinc-800 cursor-pointer')}
+              {langButton('flex items-center justify-center gap-1.5 min-h-11 px-3 rounded-lg bg-zinc-900 border border-white/10 text-xs font-medium text-zinc-200 hover:bg-zinc-800 cursor-pointer')}
             </div>
 
             <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -1318,6 +1325,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                 {t('Restart Campaign from Mission 1')}
               </button>
             </div>
+            </div>
           </div>
         </div>
       )}
@@ -1329,14 +1337,14 @@ export const GameHUD: React.FC<GameHUDProps> = ({
             <div className="mx-auto w-11 h-11 rounded-full flex items-center justify-center border bg-amber-500/18 border-amber-400/45 text-amber-400">
               <CheckCircle2 className="w-6 h-6" />
             </div>
-            <div className="mt-2.5 text-[11px] font-mono-num uppercase tracking-wider text-amber-400">
-              {hud.mission.campaignTitle} · {t('Mission {i}/{n}', { i: hud.mission.missionIndex, n: hud.mission.totalMissions })}
+            <div className="mt-2.5 text-xs font-mono-num uppercase tracking-wider text-amber-400">
+              {t(hud.mission.campaignTitle)} · {t('Mission {i}/{n}', { i: hud.mission.missionIndex, n: hud.mission.totalMissions })}
             </div>
             <h2 className="mt-1 font-display text-2xl font-bold text-white">
               {t('Mission Complete: {title}', { title: t(hud.mission.title) })}
             </h2>
             <p className="mt-2 text-sm text-zinc-300 leading-relaxed">
-              {hud.mission.stageCompleteSummary}
+              {t(hud.mission.stageCompleteSummary ?? '')}
             </p>
             <div className="mt-4 h-1.5 w-full rounded-sm bg-zinc-800 overflow-hidden">
               <div
@@ -1372,14 +1380,14 @@ export const GameHUD: React.FC<GameHUDProps> = ({
             <div className="mx-auto w-11 h-11 rounded-full bg-red-500/18 border border-red-400/45 flex items-center justify-center text-red-400">
               <AlertTriangle className="w-6 h-6" />
             </div>
-            <div className="mt-2.5 text-[11px] font-mono-num uppercase tracking-wider text-red-400">
+            <div className="mt-2.5 text-xs font-mono-num uppercase tracking-wider text-red-400">
               {t('Mission {i} Failed', { i: hud.mission.missionIndex })}
             </div>
             <h2 className="mt-1 font-display text-2xl font-bold text-white">
               {t(hud.mission.title)}
             </h2>
             <p className="mt-2 text-sm text-zinc-300 leading-relaxed">
-              {hud.mission.failReason}
+              {t(hud.mission.failReason ?? '')}
             </p>
             <div className="mt-5 flex items-center justify-center">
               <button
@@ -1403,7 +1411,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
               <Trophy className="w-7 h-7" />
             </div>
             <div className="mt-3 text-xs font-mono-num uppercase tracking-wider text-amber-400">
-              {hud.mission.campaignTitle} — Complete
+              {t(hud.mission.campaignTitle)} — {t('Complete')}
             </div>
             <h2 className="mt-1 font-display text-3xl font-bold text-white">
               {t('You Saved Kolkata!')}
@@ -1413,14 +1421,14 @@ export const GameHUD: React.FC<GameHUDProps> = ({
             </p>
             <div className="mt-4 grid grid-cols-2 gap-2.5 text-xs bg-zinc-900/90 border border-white/10 rounded-lg p-3">
               <div>
-                <div className="text-zinc-400">Missions Cleared</div>
+                <div className="text-zinc-400">{t('Missions Cleared')}</div>
                 <div className="mt-0.5 font-mono-num text-lg font-bold text-amber-400">
-                  {hud.mission.totalMissions} / {hud.mission.totalMissions}
+                  {num(`${hud.mission.totalMissions} / ${hud.mission.totalMissions}`)}
                 </div>
               </div>
               <div>
-                <div className="text-zinc-400">Total Takedowns</div>
-                <div className="mt-0.5 font-mono-num text-lg font-bold text-white">{hud.takedowns}</div>
+                <div className="text-zinc-400">{t('Total Takedowns')}</div>
+                <div className="mt-0.5 font-mono-num text-lg font-bold text-white">{num(hud.takedowns)}</div>
               </div>
             </div>
             <button
@@ -1439,9 +1447,9 @@ export const GameHUD: React.FC<GameHUDProps> = ({
       {hud.started && !hud.alive && (
         <div className="pointer-events-auto fixed inset-0 z-40 flex items-center justify-center bg-zinc-950/65 p-4">
           <div className="max-w-sm w-full bg-zinc-950/95 border border-red-500/35 rounded-xl p-5 sm:p-6 text-center">
-            <h2 className="font-display text-2xl font-bold text-white">Knocked Out</h2>
+            <h2 className="font-display text-2xl font-bold text-white">{t('Knocked Out')}</h2>
             <p className="mt-2 text-sm text-zinc-300">
-              You took down <span className="font-mono-num text-white font-semibold">{hud.takedowns}</span> opponents across Kolkata.
+              {t('You took down {n} opponents across Kolkata.', { n: hud.takedowns })}
             </p>
             <button
               type="button"

@@ -1,4 +1,8 @@
 @import "tailwindcss";
+@import "./fonts.css";
+
+/* Landscape phones: about 360–480 px tall */
+@custom-variant short (@media (max-height: 480px));
 
 @layer base {
   html,
@@ -14,7 +18,7 @@
     touch-action: none;
     background-color: #0b1118;
     color: #f4f6f8;
-    font-family: 'Plus Jakarta Sans', 'Hind Siliguri', system-ui, -apple-system, sans-serif;
+    font-family: 'Hind Siliguri', system-ui, -apple-system, sans-serif;
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
@@ -22,7 +26,7 @@
 }
 
 .font-display {
-  font-family: 'Chakra Petch', 'Hind Siliguri', 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Chakra Petch', 'Hind Siliguri', sans-serif;
 }
 
 .font-mono-num {

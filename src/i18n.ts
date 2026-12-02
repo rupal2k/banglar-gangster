@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { GAME_BN, GAME_PATTERNS } from './i18n-game';
 
 // Bangla by default, English on toggle. t() looks up the English text; anything not in BN stays English.
 export type Lang = 'bn' | 'en';
@@ -21,11 +22,27 @@ const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
 export const num = (v: number | string): string =>
   lang === 'bn' ? String(v).replace(/[0-9]/g, (d) => BN_DIGITS[+d]) : String(v);
 
-/** t('Mission {i}/{n}', { i: 2, n: 12 }) — placeholders are filled after translating. */
+/**
+ * t('Mission {i}/{n}', { i: 2, n: 12 }): placeholders are filled after translating.
+ * Also translates run-time game text (GAME_BN) and templated lines (GAME_PATTERNS); in Bangla, digits become Bangla digits.
+ */
 export function t(en: string, vars?: Record<string, string | number>): string {
-  let s = lang === 'bn' ? (BN[en] ?? en) : en;
-  if (vars) for (const [k, v] of Object.entries(vars)) s = s.split(`{${k}}`).join(typeof v === 'number' ? num(v) : v);
-  return s;
+  let s: string;
+  if (lang !== 'bn') {
+    s = en;
+  } else {
+    s = BN[en] ?? GAME_BN[en] ?? patternBn(en) ?? en;
+  }
+  if (vars) for (const [k, v] of Object.entries(vars)) s = s.split(`{${k}}`).join(String(v));
+  return num(s);
+}
+
+function patternBn(en: string): string | undefined {
+  for (const [re, tpl] of GAME_PATTERNS) {
+    const m = en.match(re);
+    if (m) return tpl.replace(/\$(\d)/g, (_, i: string) => t(m[+i]));
+  }
+  return undefined;
 }
 
 const BN: Record<string, string> = {
@@ -91,6 +108,8 @@ const BN: Record<string, string> = {
   'You dismantled every Syndicate operation from downtown alleys and docks to the darkened skyline helipad and defeated the Syndicate Crime Lord. All 12 missions cleared!':
     'গলি থেকে ডক, অন্ধকার ছাদের হেলিপ্যাড পর্যন্ত সিন্ডিকেটের সব কারবার ভেঙে দিয়েছ, বসকেও হারিয়েছ। ১২টা মিশনই শেষ!',
   'Replay Story': 'গল্প আবার খেলো', 'Respawn': 'আবার নামো',
+  'Complete': 'শেষ', 'Missions Cleared': 'মিশন শেষ', 'Total Takedowns': 'মোট কাত', 'Knocked Out': 'কাত হয়ে গেছ',
+  'You took down {n} opponents across Kolkata.': 'কলকাতা জুড়ে {n} জনকে কাত করেছ।',
 
   // Mission titles
   'Street Intel': 'রাস্তার খবর',

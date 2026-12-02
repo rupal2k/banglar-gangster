@@ -23,7 +23,7 @@ import {
 import { createProceduralTextures, ProceduralTextureSet } from './textures';
 import { SoundEngine } from './audio';
 import { buildOpenWorld, WorldData } from './world';
-import { buildHumanoid, buildVehicle, buildWeaponModel, RICKSHAW_RED, TAXI_YELLOW } from './models';
+import { buildHumanoid, buildVehicle, buildWeaponModel, poseLegs, RICKSHAW_RED, TAXI_YELLOW } from './models';
 import { updateVehiclePhysics, VehicleInput } from './vehicles';
 import { alertNpcsOfThreat, spawnInitialNpcs, updateNpcs } from './npcAI';
 import { MAIN_MISSIONS, MissionController } from './missions';
@@ -1860,10 +1860,12 @@ export class OpenWorldEngine {
       // Low crawl leg shuffle
       this.playerRig.leftLeg.rotation.x = Math.sin(this.walkPhase * 1.4) * stride * 0.25;
       this.playerRig.rightLeg.rotation.x = -Math.sin(this.walkPhase * 1.4) * stride * 0.25;
+      this.playerRig.leftShin.rotation.x = 0;
+      this.playerRig.rightShin.rotation.x = 0;
     } else {
-      const kneeBend = crouchAmt * 0.35;
-      this.playerRig.leftLeg.rotation.x = Math.sin(this.walkPhase) * stride - kneeBend;
-      this.playerRig.rightLeg.rotation.x = -Math.sin(this.walkPhase) * stride - kneeBend;
+      // Bend hips and knees by the body drop so the feet stay planted
+      const crouchStride = stride * (1 - crouchAmt * 0.55);
+      poseLegs(this.playerRig, -crouchDrop, Math.sin(this.walkPhase) * crouchStride, -Math.sin(this.walkPhase) * crouchStride);
     }
 
     const holdingGun = this.weapon !== 'fists';
@@ -2048,6 +2050,8 @@ export class OpenWorldEngine {
         this.playerRig.rightArm.rotation.x = -1.05;
         this.playerRig.leftLeg.rotation.x = v.type === 'bicycle' ? -0.45 + Math.sin(v.wheelSpin * 0.7) * 0.35 : -0.5;
         this.playerRig.rightLeg.rotation.x = v.type === 'bicycle' ? -0.45 - Math.sin(v.wheelSpin * 0.7) * 0.35 : -0.5;
+        this.playerRig.leftShin.rotation.x = 0;
+        this.playerRig.rightShin.rotation.x = 0;
       }
     } else {
       this.sound.updateVehicleEngine(null, 0, 0);

@@ -294,17 +294,17 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
         >
           {/* Subtle inner guide ring & cardinal ticks */}
           <div className="pointer-events-none absolute inset-4 rounded-full border border-white/10" />
-          <span className="pointer-events-none absolute top-2 text-[9px] font-semibold tracking-wider text-zinc-400">
-            {!vType && sprinting ? 'RUN' : vType ? 'GAS' : 'FWD'}
+          <span className="pointer-events-none absolute top-2 text-xs font-semibold tracking-wider text-zinc-200">
+            {t(!vType && sprinting ? 'RUN' : vType ? 'GAS' : 'FWD')}
           </span>
-          <span className="pointer-events-none absolute bottom-2 text-[9px] font-medium text-zinc-500">
-            {vType ? 'REV' : 'BACK'}
+          <span className="pointer-events-none absolute bottom-2 text-xs font-medium text-zinc-300">
+            {t(vType ? 'REV' : 'BACK')}
           </span>
-          <span className="pointer-events-none absolute left-2.5 text-[9px] font-medium text-zinc-500">
-            L
+          <span className="pointer-events-none absolute left-2.5 text-xs font-medium text-zinc-300">
+            {t('L')}
           </span>
-          <span className="pointer-events-none absolute right-2.5 text-[9px] font-medium text-zinc-500">
-            R
+          <span className="pointer-events-none absolute right-2.5 text-xs font-medium text-zinc-300">
+            {t('R')}
           </span>
 
           {/* Movable thumb knob */}
@@ -351,8 +351,8 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
               aria-label="Lie down for cover"
             >
               <ArrowDownToLine className="w-4 h-4" />
-              <span className="text-[10px] leading-none font-semibold whitespace-nowrap">
-                Lie
+              <span className="text-xs leading-none font-semibold whitespace-nowrap">
+                {t('Lie')}
               </span>
             </button>
 
@@ -370,8 +370,8 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
               aria-label="Crouch for cover"
             >
               <ChevronDown className="w-4 h-4" />
-              <span className="text-[10px] leading-none font-semibold whitespace-nowrap">
-                Crouch
+              <span className="text-xs leading-none font-semibold whitespace-nowrap">
+                {t('Crouch')}
               </span>
             </button>
 
@@ -390,14 +390,14 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
                 aria-label="Aim and zoom"
               >
                 <ZoomIn className="w-4 h-4" />
-                <span className="text-[10px] leading-none font-semibold whitespace-nowrap">
-                  {hud.weapon === 'sniper'
+                <span className="text-xs leading-none font-semibold whitespace-nowrap">
+                  {t(hud.weapon === 'sniper'
                     ? hud.aiming
                       ? '4x On'
                       : 'Scope'
                     : hud.aiming
                       ? 'Zoom'
-                      : 'Aim'}
+                      : 'Aim')}
                 </span>
               </button>
             )}
@@ -422,8 +422,8 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
             aria-label="Enter or exit vehicle"
           >
             {vType ? <LogOut className="w-4 h-4" /> : <Car className="w-4 h-4" />}
-            <span className="text-[10px] leading-none font-medium whitespace-nowrap">
-              {vehicleBtnLabel}
+            <span className="text-xs leading-none font-medium whitespace-nowrap">
+              {t(vehicleBtnLabel)}
             </span>
           </button>
 
@@ -437,7 +437,7 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
             aria-label="Switch weapon"
           >
             <Repeat className="w-4 h-4 text-amber-400" />
-            <span className="text-[10px] leading-none font-medium whitespace-nowrap">
+            <span className="text-xs leading-none font-medium whitespace-nowrap">
               {t(weaponShort)}
             </span>
           </button>
@@ -463,8 +463,8 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
             ) : (
               <RotateCw className="w-4 h-4" />
             )}
-            <span className="text-[10px] leading-none font-medium whitespace-nowrap">
-              {brakeLabel}
+            <span className="text-xs leading-none font-medium whitespace-nowrap">
+              {t(brakeLabel)}
             </span>
           </button>
 
@@ -480,8 +480,8 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
             aria-label="Jump or ascend"
           >
             <ArrowUp className="w-4 h-4" />
-            <span className="text-[10px] leading-none font-medium whitespace-nowrap">
-              {jumpLabel}
+            <span className="text-xs leading-none font-medium whitespace-nowrap">
+              {t(jumpLabel)}
             </span>
           </button>
 
@@ -497,7 +497,7 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
             aria-label="Attack or shoot"
           >
             {vType ? <Zap className="w-5 h-5" /> : <Crosshair className="w-5 h-5" />}
-            <span className="text-[11px] leading-none font-bold whitespace-nowrap">
+            <span className="text-xs leading-none font-bold whitespace-nowrap">
               {t(attackLabel)}
             </span>
           </button>

@@ -169,6 +169,9 @@ export interface HumanoidRig {
   rightArm: THREE.Group;
   leftLeg: THREE.Group;
   rightLeg: THREE.Group;
+  /** Knee pivots inside each leg (rotate +x to bend the knee back). */
+  leftShin: THREE.Group;
+  rightShin: THREE.Group;
   weaponMount: THREE.Group;
   weaponMeshes: Partial<Record<WeaponId, THREE.Group>>;
   muzzlePoint: THREE.Object3D;

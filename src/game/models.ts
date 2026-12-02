@@ -113,6 +113,20 @@ export function buildWeaponModel(weapon: WeaponId): THREE.Group {
 /**
  * Composite 10-part articulated humanoid rig (grounded bottom-center pivot)
  */
+const LEG_LEN = 0.815; // hip pivot to sole
+
+/**
+ * Leg pose that keeps the feet on the ground when the body is lowered by `drop` metres:
+ * thighs swing forward and knees bend back by twice as much, like a squat. `swingL/R` add the walk cycle.
+ */
+export function poseLegs(rig: HumanoidRig, drop: number, swingL: number, swingR: number): void {
+  const bend = Math.acos(Math.min(1, Math.max(0, 1 - drop / LEG_LEN)));
+  rig.leftLeg.rotation.x = swingL - bend;
+  rig.rightLeg.rotation.x = swingR - bend;
+  rig.leftShin.rotation.x = bend * 2;
+  rig.rightShin.rotation.x = bend * 2;
+}
+
 export function buildHumanoid(
   options: {
     isPlayer?: boolean;
@@ -303,16 +317,22 @@ export function buildHumanoid(
   const makeLeg = (side: -1 | 1) => {
     const leg = new THREE.Group();
     leg.position.set(side * 0.13, 0.82, 0);
-    const thigh = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.72, 0.2), pantsMat);
-    thigh.position.y = -0.36;
+    const thigh = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.4, 0.2), pantsMat);
+    thigh.position.y = -0.2;
     thigh.castShadow = castShadow;
+    const shin = new THREE.Group(); // knee
+    shin.position.y = -0.4;
+    const calf = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.33, 0.19), pantsMat);
+    calf.position.y = -0.16;
+    calf.castShadow = castShadow;
     const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.13, 0.29), shoeMat);
-    shoe.position.set(0, -0.75, 0.04);
-    leg.add(thigh, shoe);
-    return leg;
+    shoe.position.set(0, -0.35, 0.04);
+    shin.add(calf, shoe);
+    leg.add(thigh, shin);
+    return { leg, shin };
   };
-  const leftLeg = makeLeg(-1);
-  const rightLeg = makeLeg(1);
+  const { leg: leftLeg, shin: leftShin } = makeLeg(-1);
+  const { leg: rightLeg, shin: rightShin } = makeLeg(1);
   body.add(leftLeg, rightLeg);
 
   // Optional floating health bar above NPCs (hidden unless damaged/hostile)
@@ -344,6 +364,8 @@ export function buildHumanoid(
     rightArm,
     leftLeg,
     rightLeg,
+    leftShin,
+    rightShin,
     weaponMount,
     weaponMeshes,
     muzzlePoint,
