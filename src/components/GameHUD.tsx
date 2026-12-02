@@ -66,7 +66,7 @@ const GRAPHICS_TIERS: { id: GraphicsQuality; label: string }[] = [
   { id: 'high', label: 'High' },
 ];
 
-const WEAPON_LIST: WeaponId[] = ['fists', 'pistol', 'smg', 'shotgun', 'sniper'];
+const WEAPON_LIST: WeaponId[] = ['fists', 'pistol', 'smg', 'shotgun', 'sniper', 'peto'];
 
 const VEHICLE_SHORTCUTS: { type: VehicleType; label: string }[] = [
   { type: 'bicycle', label: 'Bike' },
@@ -998,7 +998,9 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                           : w.id === 'shotgun'
                             ? t('Shotgun')
                             : w.id === 'pistol'
-                              ? t('Pistol')
+                              ? t('Pipegun')
+                              : w.id === 'peto'
+                              ? t('Peto')
                               : t('Fists')}
                     </button>
                   );

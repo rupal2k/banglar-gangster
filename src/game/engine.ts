@@ -16,13 +16,14 @@ import {
   SideMissionId,
   VehicleEntity,
   VehicleType,
+  PETO_RADIUS,
   WEAPONS,
   WeaponId,
 } from './types';
 import { createProceduralTextures, ProceduralTextureSet } from './textures';
 import { SoundEngine } from './audio';
 import { buildOpenWorld, WorldData } from './world';
-import { buildHumanoid, buildVehicle, RICKSHAW_RED, TAXI_YELLOW } from './models';
+import { buildHumanoid, buildVehicle, buildWeaponModel, RICKSHAW_RED, TAXI_YELLOW } from './models';
 import { updateVehiclePhysics, VehicleInput } from './vehicles';
 import { alertNpcsOfThreat, spawnInitialNpcs, updateNpcs } from './npcAI';
 import { MAIN_MISSIONS, MissionController } from './missions';
@@ -106,7 +107,9 @@ export class OpenWorldEngine {
     smg: WEAPONS.smg.magSize,
     shotgun: WEAPONS.shotgun.magSize,
     sniper: WEAPONS.sniper.magSize,
+    peto: WEAPONS.peto.magSize,
   };
+  private petos: { mesh: THREE.Object3D; vel: THREE.Vector3; fuse: number; landed: boolean }[] = [];
   private fireCooldown = 0;
   private reloading = false;
   private reloadTimer = 0;
@@ -793,6 +796,7 @@ export class OpenWorldEngine {
     this.ammoMap.smg = WEAPONS.smg.magSize;
     this.ammoMap.shotgun = WEAPONS.shotgun.magSize;
     this.ammoMap.sniper = WEAPONS.sniper.magSize;
+    this.ammoMap.peto = WEAPONS.peto.magSize;
     this.reloading = false;
     if (weapon) this.equipWeapon(weapon, true);
   }
@@ -940,7 +944,7 @@ export class OpenWorldEngine {
   public cycleWeapon(): void {
     this.sound.unlock();
     if (!this.started || !this.alive) return;
-    const order: WeaponId[] = ['fists', 'pistol', 'smg', 'shotgun', 'sniper'];
+    const order: WeaponId[] = ['fists', 'pistol', 'smg', 'shotgun', 'sniper', 'peto'];
     const idx = order.indexOf(this.weapon);
     const next = order[(idx + 1) % order.length];
     this.equipWeapon(next);
@@ -973,6 +977,7 @@ export class OpenWorldEngine {
     this.ammoMap.smg = WEAPONS.smg.magSize;
     this.ammoMap.shotgun = WEAPONS.shotgun.magSize;
     this.ammoMap.sniper = WEAPONS.sniper.magSize;
+    this.ammoMap.peto = WEAPONS.peto.magSize;
     this.reloading = false;
     this.playerRig.body.rotation.x = 0;
     this.playerRig.body.position.y = 0;
@@ -987,7 +992,7 @@ export class OpenWorldEngine {
     this.reloadTimer = 0;
     if (id === 'fists') this.aiming = false;
     if (!this.activeVehicle) this.playerRig.root.visible = true;
-    (['pistol', 'smg', 'shotgun', 'sniper'] as WeaponId[]).forEach((k) => {
+    (['pistol', 'smg', 'shotgun', 'sniper', 'peto'] as WeaponId[]).forEach((k) => {
       const m = this.playerRig.weaponMeshes[k];
       if (m) m.visible = k === id;
     });
@@ -1097,6 +1102,7 @@ export class OpenWorldEngine {
     else if (e.code === 'Digit3') this.equipWeapon('smg');
     else if (e.code === 'Digit4') this.equipWeapon('shotgun');
     else if (e.code === 'Digit5') this.equipWeapon('sniper');
+    else if (e.code === 'Digit6') this.equipWeapon('peto');
     else if (e.code === 'KeyR' && !this.activeVehicle) this.startReload();
     else if (e.code === 'KeyC' && !this.activeVehicle) this.toggleCrouch();
     else if ((e.code === 'KeyZ' || e.code === 'KeyX') && !this.activeVehicle) this.toggleProne();
@@ -1195,7 +1201,7 @@ export class OpenWorldEngine {
 
   private handleWheel(e: WheelEvent): void {
     if (!this.started || !this.alive || this.activeVehicle) return;
-    const order: WeaponId[] = ['fists', 'pistol', 'smg', 'shotgun', 'sniper'];
+    const order: WeaponId[] = ['fists', 'pistol', 'smg', 'shotgun', 'sniper', 'peto'];
     const idx = order.indexOf(this.weapon);
     const next = (idx + (e.deltaY > 0 ? 1 : -1) + order.length) % order.length;
     this.equipWeapon(order[next]);
@@ -1243,7 +1249,7 @@ export class OpenWorldEngine {
 
     if (v.type === 'bicycle' || v.type === 'motorcycle') {
       this.playerRig.root.visible = true;
-      (['pistol', 'smg', 'shotgun', 'sniper'] as WeaponId[]).forEach((k) => {
+      (['pistol', 'smg', 'shotgun', 'sniper', 'peto'] as WeaponId[]).forEach((k) => {
         const m = this.playerRig.weaponMeshes[k];
         if (m) m.visible = false;
       });
@@ -1312,6 +1318,10 @@ export class OpenWorldEngine {
 
     this.ammoMap[this.weapon]--;
     this.fireCooldown = 1 / spec.fireRate;
+    if (this.weapon === 'peto') {
+      this.throwPeto();
+      return;
+    }
     this.recoilKick = Math.min(1, this.recoilKick + (this.weapon === 'shotgun' ? 0.85 : 0.32));
     this.sound.playWeapon(this.weapon, 1);
 
@@ -1580,6 +1590,68 @@ export class OpenWorldEngine {
       }
       this.showStatus(`${npc.name} knocked out`);
     }
+  }
+
+  /** Lob a peto along the camera aim; it bursts on its fuse or soon after landing. */
+  private throwPeto(): void {
+    const aimYaw = this.camYaw + Math.PI;
+    this.playerYaw = aimYaw;
+    this.punchTimer = 0.24; // reuse the punch arm swing as the throw
+    this.camera.getWorldDirection(_aimDir);
+    const mesh = buildWeaponModel('peto');
+    mesh.scale.setScalar(1.6);
+    mesh.position.set(this.playerPos.x, this.playerPos.y + 1.6, this.playerPos.z);
+    this.scene.add(mesh);
+    const vel = _aimDir.clone().multiplyScalar(17);
+    vel.y += 4.5;
+    this.petos.push({ mesh, vel, fuse: 2.4, landed: false });
+    this.sound.playWeapon('fists', 0.6);
+    this.emitHud();
+  }
+
+  private updatePetos(dt: number): void {
+    for (let i = this.petos.length - 1; i >= 0; i--) {
+      const p = this.petos[i];
+      p.fuse -= dt;
+      if (!p.landed) {
+        p.vel.y -= 22 * dt;
+        p.mesh.position.addScaledVector(p.vel, dt);
+        p.mesh.rotation.x += dt * 9;
+        const gy = this.world.getGroundHeight(p.mesh.position.x, p.mesh.position.z, p.mesh.position.y);
+        if (p.mesh.position.y <= gy + 0.12 || this.world.resolveCircleCollision(p.mesh.position, 0.12, 0.2, false)) {
+          p.mesh.position.y = Math.max(p.mesh.position.y, gy + 0.12);
+          p.landed = true;
+          p.fuse = Math.min(p.fuse, 0.45);
+        }
+      }
+      if (p.fuse <= 0) {
+        this.explodePeto(p.mesh.position);
+        this.scene.remove(p.mesh);
+        this.petos.splice(i, 1);
+      }
+    }
+  }
+
+  private explodePeto(pos: THREE.Vector3): void {
+    this.sound.playExplosion();
+    this.spawnSmoke(pos, 9, true, 4.2);
+    this.spawnSmoke(pos, 7, false, 2.6);
+    this.spawnSparks(pos, 18);
+    alertNpcsOfThreat(this.npcs, pos, 45, null, true);
+    const falloff = (d: number) => Math.max(0, 1 - d / PETO_RADIUS);
+    for (const npc of this.npcs) {
+      if (npc.state === 'downed') continue;
+      const d = npc.position.distanceTo(pos);
+      if (d >= PETO_RADIUS) continue;
+      const push = npc.position.clone().sub(pos).setY(0).normalize().multiplyScalar(2.5);
+      this.damageNpc(npc, WEAPONS.peto.damage * falloff(d), push, false);
+    }
+    for (const v of this.vehicles) {
+      const d = v.position.distanceTo(pos);
+      if (d < PETO_RADIUS) this.damageVehicle(v, 60 * falloff(d), 0.5);
+    }
+    const dp = this.playerPos.distanceTo(pos);
+    if (dp < PETO_RADIUS) this.damagePlayer(70 * falloff(dp));
   }
 
   private damagePlayer(amount: number): void {
@@ -2273,6 +2345,7 @@ export class OpenWorldEngine {
       );
       hostilesCount = npcRes.hostilesCount;
 
+      this.updatePetos(dt);
       this.updateVfx(dt);
       this.updateCamera(dt);
     }

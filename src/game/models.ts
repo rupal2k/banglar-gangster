@@ -25,15 +25,31 @@ export function buildWeaponModel(weapon: WeaponId): THREE.Group {
   const accentMat = new THREE.MeshStandardMaterial({ color: 0x8b6747, roughness: 0.72, metalness: 0.1 });
 
   if (weapon === 'pistol') {
-    const slide = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, 0.28), gunMetal);
-    slide.position.set(0, 0.04, 0.12);
-    const grip = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.15, 0.08), darkGrip);
-    grip.position.set(0, -0.05, 0.02);
-    grip.rotation.x = 0.2;
-    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.08, 8), gunMetal);
-    barrel.rotation.x = Math.PI / 2;
-    barrel.position.set(0, 0.04, 0.28);
-    g.add(slide, grip, barrel);
+    // Pipegun: plain steel pipe on a rough wooden grip, bound with tape
+    const pipeMat = new THREE.MeshStandardMaterial({ color: 0x6d6a64, roughness: 0.55, metalness: 0.7 });
+    const tape = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.9 });
+    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.34, 8), pipeMat);
+    pipe.rotation.x = Math.PI / 2;
+    pipe.position.set(0, 0.045, 0.16);
+    const grip = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.15, 0.075), accentMat);
+    grip.position.set(0, -0.045, 0.0);
+    grip.rotation.x = 0.28;
+    const wrapA = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.04, 8), tape);
+    wrapA.rotation.x = Math.PI / 2;
+    wrapA.position.set(0, 0.045, 0.04);
+    const wrapB = wrapA.clone();
+    wrapB.position.z = 0.2;
+    const hammer = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.05, 0.03), pipeMat);
+    hammer.position.set(0, 0.08, -0.01);
+    g.add(pipe, grip, wrapA, wrapB, hammer);
+  } else if (weapon === 'peto') {
+    // Peto: jute-wrapped ball with a short fuse
+    const jute = new THREE.MeshStandardMaterial({ color: 0x8a6b3e, roughness: 1 });
+    const ball = new THREE.Mesh(new THREE.IcosahedronGeometry(0.075, 1), jute);
+    ball.position.set(0, 0.02, 0.06);
+    const fuse = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.07, 5), darkGrip);
+    fuse.position.set(0, 0.11, 0.06);
+    g.add(ball, fuse);
   } else if (weapon === 'smg') {
     const receiver = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.11, 0.42), gunMetal);
     receiver.position.set(0, 0.04, 0.18);
@@ -262,7 +278,7 @@ export function buildHumanoid(
 
   const weaponMeshes: Partial<Record<WeaponId, THREE.Group>> = {};
   if (isPlayer) {
-    (['pistol', 'smg', 'shotgun', 'sniper'] as WeaponId[]).forEach((wid) => {
+    (['pistol', 'smg', 'shotgun', 'sniper', 'peto'] as WeaponId[]).forEach((wid) => {
       const m = buildWeaponModel(wid);
       m.visible = false;
       weaponMount.add(m);

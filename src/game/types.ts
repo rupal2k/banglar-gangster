@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 
-export type WeaponId = 'fists' | 'pistol' | 'smg' | 'shotgun' | 'sniper';
+// 'pistol' is the pipegun (id kept so mission scripts that hand out the starter gun still work)
+export type WeaponId = 'fists' | 'pistol' | 'smg' | 'shotgun' | 'sniper' | 'peto';
 
 export type PlayerStance = 'stand' | 'crouch' | 'prone';
 
@@ -65,14 +66,14 @@ export const WEAPONS: Record<WeaponId, WeaponSpec> = {
   },
   pistol: {
     id: 'pistol',
-    name: '9mm Pistol',
+    name: 'Pipegun',
     key: '2',
-    damage: 32,
-    fireRate: 4.5,
-    range: 95,
-    magSize: 15,
-    reloadTime: 1.25,
-    spread: 0.014,
+    damage: 55,
+    fireRate: 2.0,
+    range: 60,
+    magSize: 1, // single-shot country-made gun: reload after every shot
+    reloadTime: 1.0,
+    spread: 0.03,
     pellets: 1,
     automatic: false,
     isMelee: false,
@@ -119,7 +120,23 @@ export const WEAPONS: Record<WeaponId, WeaponSpec> = {
     automatic: false,
     isMelee: false,
   },
+  peto: {
+    id: 'peto',
+    name: 'Peto',
+    key: '6',
+    damage: 95, // blast damage at the centre, falls off to 0 at PETO_RADIUS
+    fireRate: 1.2,
+    range: 30,
+    magSize: 3,
+    reloadTime: 2.6,
+    spread: 0,
+    pellets: 1,
+    automatic: false,
+    isMelee: false,
+  },
 };
+
+export const PETO_RADIUS = 6.5;
 
 export interface BoxCollider {
   minX: number;

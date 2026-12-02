@@ -80,6 +80,7 @@ export default function App() {
         setHud(snapshot);
       });
       engineRef.current = engine;
+      if (import.meta.env.DEV) (window as unknown as { __engine: unknown }).__engine = engine; // for play-testing from the console
     } catch (err) {
       setWebglError(err instanceof Error ? err.message : 'Unable to initialize WebGL context.');
     }

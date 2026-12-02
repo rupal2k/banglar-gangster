@@ -13,6 +13,7 @@ import {
   ZoomIn,
 } from 'lucide-react';
 import { HudSnapshot, WEAPONS } from '../game/types';
+import { t } from '../i18n';
 
 export interface MobileControlsProps {
   hud: HudSnapshot;
@@ -193,13 +194,17 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
         : hud.weapon === 'shotgun'
           ? 'Shotgun'
           : hud.weapon === 'pistol'
-            ? 'Pistol'
+            ? 'Pipegun'
+            : hud.weapon === 'peto'
+            ? 'Peto'
             : 'Fists';
 
   const attackLabel = !vType
     ? WEAPONS[hud.weapon].isMelee
       ? 'Punch'
-      : 'Shoot'
+      : hud.weapon === 'peto'
+        ? 'Throw'
+        : 'Shoot'
     : vType === 'bicycle'
       ? 'Bell'
       : 'Boost';
@@ -433,7 +438,7 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
           >
             <Repeat className="w-4 h-4 text-amber-400" />
             <span className="text-[10px] leading-none font-medium whitespace-nowrap">
-              {weaponShort}
+              {t(weaponShort)}
             </span>
           </button>
         </div>
@@ -493,7 +498,7 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
           >
             {vType ? <Zap className="w-5 h-5" /> : <Crosshair className="w-5 h-5" />}
             <span className="text-[11px] leading-none font-bold whitespace-nowrap">
-              {attackLabel}
+              {t(attackLabel)}
             </span>
           </button>
         </div>

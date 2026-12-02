@@ -72,6 +72,7 @@ const BN: Record<string, string> = {
   'WASD Move · C Crouch · Z Lie Down · Space Jump · Click Shoot · Right-Click Optical Zoom · R Reload · E Vehicle':
     'WASD চলো · C ঝোঁকো · Z শোও · Space লাফ · ক্লিক গুলি · ডান-ক্লিক জুম · R রিলোড · E গাড়িতে ওঠো',
 
+  'Pipegun': 'পাইপগান', 'Peto': 'পেটো', 'Throw': 'ছোড়ো', 'Shoot': 'গুলি', 'Punch': 'ঘুষি', 'Bell': 'ঘণ্টি', 'Boost': 'জোরে',
   'Ground': 'মাটি', 'Air': 'আকাশ', 'Hostile': 'শত্রু',
   '9mm Pistol': '৯এমএম পিস্তল', 'Carbine SMG': 'কারবাইন এসএমজি', 'Pump Shotgun': 'পাম্প শটগান', 'Bolt Sniper': 'বোল্ট স্নাইপার',
   'Rickshaw': 'রিকশা', 'Yellow Taxi': 'হলুদ ট্যাক্সি', 'City SUV': 'শহরের জিপ', 'Sport Coupe': 'স্পোর্টস কার', 'Road Bicycle': 'সাইকেল', 'Street Motorcycle': 'মোটরবাইক', 'Stunt Plane': 'স্টান্ট প্লেন', 'Rescue Helicopter': 'হেলিকপ্টার',

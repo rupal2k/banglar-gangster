@@ -1491,7 +1491,7 @@ export class MissionController {
         progressText = 'Guards 0/3';
       } else {
         const { alive, total } = this.countMissionStatus('m1');
-        objective = 'Defeat 3 Syndicate guards (fists or pistol) for the keycard';
+        objective = 'Defeat 3 Syndicate guards (fists or pipegun) for the keycard';
         progressText = `Guards ${total - alive}/${total}`;
       }
     } else if (this.missionIndex === 3) {
