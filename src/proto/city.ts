@@ -525,7 +525,7 @@ export function buildCity(scene: Scene): City {
     for (let i = 0; i < n; i++) {
       const k = Math.floor(r() * FILMS.length);
       const off = along.scale((i - (n - 1) / 2) * 0.86 + (r() - 0.5) * 0.12).add(new Vector3(0, (r() - 0.5) * 0.25, 0));
-      plane(0.8, 1.2, center.add(off).add(facing.scale(0.03 + i * 0.004)), facing, posterMat, cellUV(k, 6, 2));
+      plane(0.8, 1.2, center.add(off).add(facing.scale(0.03 + i * 0.012)), facing, posterMat, cellUV(k, 6, 2));
     }
   };
 
@@ -573,9 +573,10 @@ export function buildCity(scene: Scene): City {
   for (const s of [1, -1] as const) {
     row('z', s * FRONT, (-s) as 1 | -1, SOUTH_END, -FRONT, 'college');
     row('z', s * FRONT, (-s) as 1 | -1, FRONT, 80, 'college');
-    row('x', s * FRONT, (-s) as 1 | -1, -CROSS_HALF_LEN, -FRONT, 'college');
+    // crossing rows stop one building depth (12 m) short of the avenue rows, or the corner blocks overlap and their walls z-fight
+    row('x', s * FRONT, (-s) as 1 | -1, -CROSS_HALF_LEN, -FRONT - 12, 'college');
   }
-  row('x', FRONT, -1, FRONT, CROSS_HALF_LEN, 'college');
+  row('x', FRONT, -1, FRONT + 12, CROSS_HALF_LEN, 'college');
   row('x', -FRONT, 1, 34, CROSS_HALF_LEN, 'college');
   // Burrabazar: taller, narrower, packed; the market lane cuts west at z ≈ 135
   row('z', FRONT, -1, 80, BRIDGE_S - 6, 'bazaar');
@@ -830,7 +831,7 @@ export function buildCity(scene: Scene): City {
 
     // taxi rank: parked Ambassadors in front of the station (instances with box colliders)
     const body = buildTaxiBody(scene);
-    const wheel = buildTaxiWheel(scene, 0.36);
+    const wheel = buildTaxiWheel(scene, 0.33);
     let firstWheel = true;
     for (let i = 0; i < 7; i++) {
       const x = -27 + i * 9;
@@ -839,10 +840,10 @@ export function buildCity(scene: Scene): City {
       b.position.set(x, 0.76, z);
       b.rotation.y = Math.PI / 2;
       b.freezeWorldMatrix();
-      for (const [wx, wz] of [[-0.74, 1.35], [0.74, 1.35], [-0.74, -1.35], [0.74, -1.35]]) {
+      for (const [wx, wz] of [[-0.72, 1.35], [0.72, 1.35], [-0.72, -1.35], [0.72, -1.35]]) {
         const w = firstWheel ? wheel : wheel.createInstance('rankWheel');
         firstWheel = false;
-        w.position.set(x + wz, 0.36, z - wx);
+        w.position.set(x + wz, 0.33, z - wx);
         w.rotation.set(0, Math.PI / 2, Math.PI / 2);
         w.freezeWorldMatrix();
       }

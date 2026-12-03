@@ -8,9 +8,9 @@ import {
 
 const MASS = 1150;
 const HALF = { w: 0.86, h: 0.36, l: 2.15 };
-const WHEEL_R = 0.36;
+const WHEEL_R = 0.33; // 15-inch crossply, about 0.66 m across
 const REST = 0.32; // suspension travel at rest
-const ATTACH_Y = -0.18; // wheel mount, local to the body centre
+const ATTACH_Y = -0.15; // wheel mount, local to the body centre
 const K = 26000; // spring N/m per wheel
 const C = 2600; // damper N·s/m per wheel
 const ENGINE = 6500; // total drive force, N
@@ -44,7 +44,7 @@ export class Car {
     shell.parent = this.body;
     this.meshes.push(shell);
 
-    for (const [x, z, front] of [[-0.74, 1.35, true], [0.74, 1.35, true], [-0.74, -1.35, false], [0.74, -1.35, false]] as const) {
+    for (const [x, z, front] of [[-0.72, 1.35, true], [0.72, 1.35, true], [-0.72, -1.35, false], [0.72, -1.35, false]] as const) {
       const node = new TransformNode('wheelNode', scene);
       node.parent = this.body;
       node.position.set(x, ATTACH_Y - REST, z);

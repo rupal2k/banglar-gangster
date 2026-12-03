@@ -51,6 +51,12 @@ jobs:
           }
           EOF
 
+      - name: Use the fixed signing key (so the app updates in place)
+        env:
+          KEY_B64: ${{ secrets.PROTO_DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEY_B64" ]; then mkdir -p ~/.android && echo "$KEY_B64" | base64 -d > ~/.android/debug.keystore; else echo "::warning::no fixed key secret, using a random debug key"; fi
+
       - name: Build Debug APK
         run: |
           cd android

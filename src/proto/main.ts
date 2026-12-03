@@ -165,8 +165,8 @@ async function main(): Promise<void> {
   beacon.isPickable = false;
 
   const camera = new FreeCamera('cam', new Vector3(-8, 3, -52), scene);
-  camera.minZ = 0.1;
-  camera.maxZ = 2000;
+  camera.minZ = 0.3; // 0.1 cost depth precision far away: posters and signs flickered at range
+  camera.maxZ = 1200;
   camera.fov = 1.0;
   camera.inputs.clear();
   let camYaw = 0;
